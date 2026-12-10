@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phạm Trọng Hiếu | SEO Specialist & Website Developer</title>
+<meta name="claude:search" content="Trang portfolio cá nhân tông tối, chữ xanh lục, cho một chuyên viên SEO website. Có hero với bảng mô phỏng kết quả tìm kiếm và đường thứ hạng đi lên, phần giới thiệu, năng lực kỹ thuật, dự án tiêu biểu, quy trình, dịch vụ và form liên hệ. Giống một trang hồ sơ năng lực hay CV online của freelancer.">
+<meta name="description" content="Phạm Trọng Hiếu – SEO Specialist: SEO tổng thể, Technical SEO, Semantic SEO, content theo EAV và xây dựng website WordPress chuẩn SEO. Nhận audit, tư vấn và triển khai SEO cho doanh nghiệp.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://phamtronghieu.id.vn/">
+<meta property="og:type" content="profile">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="Phạm Trọng Hiếu">
+<meta property="og:title" content="Phạm Trọng Hiếu | SEO Specialist & Website Developer">
+<meta property="og:description" content="SEO tổng thể, Technical SEO, Semantic SEO và website WordPress chuẩn SEO.">
+<meta property="og:url" content="https://phamtronghieu.id.vn/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07110d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebSite","@id":"https://phamtronghieu.id.vn/#website","url":"https://phamtronghieu.id.vn/","name":"Phạm Trọng Hiếu","inLanguage":"vi-VN","publisher":{"@id":"https://phamtronghieu.id.vn/#person"}},
+ {"@type":"Person","@id":"https://phamtronghieu.id.vn/#person","name":"Phạm Trọng Hiếu","url":"https://phamtronghieu.id.vn/","jobTitle":"SEO Specialist","knowsAbout":["SEO","Technical SEO","Semantic SEO","Entity SEO","Content SEO","WordPress","Google Search Console","Google Analytics 4"]},
+ {"@type":"ProfilePage","@id":"https://phamtronghieu.id.vn/#webpage","url":"https://phamtronghieu.id.vn/","name":"Phạm Trọng Hiếu | SEO Specialist & Website Developer","isPartOf":{"@id":"https://phamtronghieu.id.vn/#website"},"mainEntity":{"@id":"https://phamtronghieu.id.vn/#person"},"inLanguage":"vi-VN"}
+]}
+</script>
+<style>
+/* VOICE: tự tin, kỹ thuật, gọn như một hồ sơ năng lực freelancer.
+   IDEA: trang kết quả tìm kiếm — mọi thứ hướng về vị trí số 1.
+   PICTURE: thẻ SERP mô phỏng + đường thứ hạng leo lên top, chữ chìm "SEO" khổng lồ.
+   COLOUR and TYPE: nền đen xanh #07110d, xanh lục #22e39a làm điểm nhấn, chữ trắng ngà; Be Vietnam Pro.
+   LAYOUT: header dính, hero 2 cột, các band full-width với chữ chìm, lưới thẻ bo tròn. */
+:root{color-scheme:dark;--bg:#07110d;--bg2:#0b1813;--card:#0f1f19;--line:#1d3329;--ink:#eaf3ee;--mut:#93a89d;--acc:#22e39a;--acc2:#0fb57a;--warm:#ffc24b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.band{padding:clamp(56px,8vw,110px) 0;position:relative;overflow:hidden}
+.ghost{position:absolute;left:50%;transform:translateX(-50%);top:clamp(10px,3vw,40px);font-weight:800;font-size:clamp(64px,14vw,190px);line-height:1;color:transparent;-webkit-text-stroke:1px #1b3127;white-space:nowrap;pointer-events:none;user-select:none;z-index:0}
+.band>.wrap{position:relative;z-index:1}
+.kick{color:var(--acc);font-size:14px;font-weight:600;margin:0 0 8px}
+h2{font-size:clamp(30px,4vw,44px);line-height:1.08;margin:0 0 14px;text-wrap:balance}
+h3{font-size:18px;line-height:1.3;margin:0 0 8px}
+p{margin:0 0 12px}
+.lead{color:var(--mut);max-width:62ch}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;border:1px solid var(--line);transition:.2s}
+.btn.pri{background:var(--acc);color:#04140d;border-color:var(--acc)}
+.btn.pri:hover{background:#5ff2b9}
+.btn:not(.pri):hover{border-color:var(--acc);color:var(--acc)}
+.tag{display:inline-block;font-size:13px;padding:4px 11px;border-radius:999px;background:#12261e;border:1px solid var(--line);color:#c4d6cc}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.card{background:linear-gradient(180deg,var(--card),#0b1813);border:1px solid var(--line);border-radius:18px;padding:24px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(7,17,13,.82);backdrop-filter:blur(12px);border-bottom:1px solid #12241c}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.logo{font-weight:800;font-size:20px;letter-spacing:.5px}.logo b{color:var(--acc)}
+.menu{display:flex;gap:4px;flex-wrap:wrap}
+.menu a{font-size:14px;padding:8px 14px;border-radius:999px;color:var(--mut)}
+.menu a:hover,.menu a.on{color:#04140d;background:var(--acc)}
+.hcta{font-size:14px;min-height:40px;padding:0 16px}
+.burger{display:none;background:none;border:1px solid var(--line);color:var(--ink);width:44px;height:44px;border-radius:12px;font-size:20px}
+
+/* hero */
+.hero{padding:clamp(40px,6vw,80px) 0 clamp(56px,7vw,96px);overflow:hidden;background:radial-gradient(60% 70% at 78% 40%,#0f3a2a 0%,transparent 70%)}
+.hero .ghost{top:auto;bottom:-10px;left:auto;right:0;transform:none;font-size:clamp(120px,24vw,340px)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.badges span{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid #1f5a41;background:#0c2a1e;color:#a9f5d2}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 6px;font-weight:700}
+.hero .name{display:block;color:var(--acc);font-size:clamp(40px,6.4vw,72px);font-weight:800;line-height:1.02;margin-top:6px}
+.role{font-size:18px;font-weight:600;margin:18px 0 12px;color:#cfe3d8}
+.hero .lead{margin-bottom:26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.serp{position:relative;background:#0d1a15;border:1px solid #1f3a2e;border-radius:22px;padding:18px;box-shadow:0 30px 80px -30px #000,0 0 0 1px #0a130f inset}
+.sbar{display:flex;align-items:center;gap:10px;background:#11231c;border:1px solid #1f3a2e;border-radius:999px;padding:10px 16px;font-size:14px;color:#cfe3d8;margin-bottom:14px}
+.sbar i{width:14px;height:14px;border:2px solid var(--acc);border-radius:50%;position:relative;flex:none}
+.sbar i::after{content:"";position:absolute;width:6px;height:2px;background:var(--acc);right:-6px;bottom:-3px;transform:rotate(45deg)}
+.res{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:11px 10px;border-radius:12px}
+.res+.res{margin-top:2px}
+.res .pos{font-weight:800;font-size:15px;color:var(--mut);text-align:center;padding-top:2px}
+.res .u{font-size:12px;color:#7f968a}
+.res .t{font-size:15px;font-weight:600;color:#8ab4ff;line-height:1.35}
+.res .d{font-size:13px;color:#93a89d;line-height:1.45}
+.res.top{background:#0f2f22;border:1px solid #1e6b4c}
+.res.top .pos{color:#04140d;background:var(--acc);border-radius:8px;height:26px;line-height:26px}
+.res.top .t{color:#bff7de}
+.chart{margin-top:14px;border-top:1px dashed #1f3a2e;padding-top:12px}
+.chart .cap{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px}
+.chart .cap b{color:var(--acc)}
+.fig{position:relative;height:120px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.float{position:absolute;right:-12px;top:-18px;background:var(--warm);color:#231700;font-weight:700;font-size:13px;padding:8px 12px;border-radius:12px;transform:rotate(4deg);box-shadow:0 10px 30px -10px #000}
+.scroll-hint{margin-top:40px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+.scroll-hint span{width:22px;height:34px;border:2px solid #2b4a3c;border-radius:12px;position:relative}
+.scroll-hint span::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:var(--acc);animation:dot 1.6s infinite}
+@keyframes dot{0%{opacity:0;transform:translateY(0)}40%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+
+/* about */
+.about{background:var(--bg2);border-block:1px solid #10211a}
+.agrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);margin-top:28px}
+.slogan{font-size:clamp(20px,2.4vw,26px);font-weight:700;line-height:1.3;margin-bottom:18px}
+.slogan em{font-style:normal;color:var(--acc)}
+.focus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.focus .card{padding:20px}
+.focus h3{color:var(--acc);font-size:15px}
+.focus p{font-size:14px;color:var(--mut);margin:0}
+.quote{border-left:3px solid var(--acc);padding:6px 0 6px 18px;margin:22px 0;color:#cfe3d8;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:36px}
+.stat{border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--card)}
+.stat b{display:block;font-size:clamp(30px,4vw,42px);line-height:1;color:var(--acc);margin-bottom:8px}
+.stat span{font-size:14px;color:var(--mut)}
+.note{font-size:13px;color:#6f877b;margin-top:12px}
+
+/* skills */
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}
+.sk h3{display:flex;align-items:center;gap:10px}
+.sk h3 i{width:10px;height:10px;border-radius:3px;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.sk .tags{margin-top:12px}
+
+/* projects */
+.plist{display:grid;gap:22px;margin-top:30px}
+.proj{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3vw,40px);align-items:center;padding:clamp(20px,3vw,32px)}
+.proj .num{font-size:clamp(44px,6vw,64px);font-weight:800;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--acc)}
+.proj .cat{font-size:13px;color:var(--acc);font-weight:600;margin:10px 0 2px}
+.proj h3{font-size:clamp(22px,2.6vw,28px);margin-bottom:10px}
+.proj p{color:var(--mut);font-size:15px}
+.proj .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:16px}
+.proj .row a{color:var(--acc);font-weight:600;font-size:14px}
+.shot{border-radius:14px;overflow:hidden;border:1px solid #23443a;background:#f4f7f5}
+.shot .bar{display:flex;gap:6px;align-items:center;background:#e3e9e6;padding:9px 12px}
+.shot .bar i{width:9px;height:9px;border-radius:50%;background:#c8d2cd}
+.shot .bar span{margin-left:8px;font-size:12px;color:#55665d;background:#fff;border-radius:6px;padding:2px 10px}
+.shot svg{width:100%;height:auto}
+
+/* apps & timeline */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:22px}
+.mini{display:grid;gap:12px}
+.mini .card{padding:18px}
+.mini p{font-size:14px;color:var(--mut);margin:8px 0 0}
+.tl{position:relative;padding-left:26px}
+.tl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--acc),#173528)}
+.tl .it{position:relative;margin-bottom:22px}
+.tl .it::before{content:"";position:absolute;left:-26px;top:5px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--acc)}
+.tl .yr{font-size:13px;color:var(--acc);font-weight:600}
+.tl ul{margin:8px 0 0;padding-left:18px;color:var(--mut);font-size:14px}
+.tl li{margin-bottom:4px}
+
+/* services */
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}
+.svc .card{transition:.25s}
+.svc .card:hover{border-color:#2c7a59;transform:translateY(-4px)}
+.svc .ic{width:46px;height:46px;border-radius:14px;background:#0f3a2a;display:grid;place-items:center;margin-bottom:16px}
+.svc p{color:var(--mut);font-size:15px;margin:0}
+
+/* faq */
+.faq{display:grid;gap:10px;margin-top:26px;max-width:860px}
+.faq details{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 20px}
+.faq summary{cursor:pointer;font-weight:600;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:"+";color:var(--acc);font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{color:var(--mut);padding-bottom:16px;margin:0}
+
+/* contact */
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:30px}
+.info{display:grid;gap:12px;margin:20px 0}
+.info div{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#0c1914}
+.info small{display:block;font-size:13px;color:var(--mut)}
+.info .ic{width:40px;height:40px;flex:none;border-radius:12px;background:#0f3a2a;display:grid;place-items:center}
+form{display:grid;gap:12px}
+label{font-size:14px;color:var(--mut)}
+input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#0a1611;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:6px}
+input:focus,textarea:focus{outline:none;border-color:var(--acc)}
+textarea{min-height:130px;resize:vertical}
+.msg{font-size:14px;color:var(--acc);min-height:1.4em}
+footer{border-top:1px solid #12241c;padding:36px 0;text-align:center;color:var(--mut);font-size:14px}
+footer .logo{display:block;margin-bottom:10px;color:var(--ink)}
+footer nav{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+footer nav a:hover{color:var(--acc)}
+
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+@media(max-width:960px){
+ .hgrid,.agrid,.proj,.two,.cgrid{grid-template-columns:minmax(0,1fr)}
+ .svc{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .menu{display:none;position:absolute;top:64px;left:0;right:0;background:#07110d;border-bottom:1px solid var(--line);flex-direction:column;padding:12px max(5vw,16px)}
+ .menu.open{display:flex}.menu a{padding:12px 14px}
+ .burger{display:block}.hcta{display:none}
+}
+@media(max-width:600px){
+ .sgrid,.svc,.focus{grid-template-columns:minmax(0,1fr)}
+ .float{right:8px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap nav">
+  <a class="logo" href="#home">PTH<b>.</b></a>
+  <nav class="menu" id="menu" aria-label="Menu chính">
+   <a href="#home" class="on">Trang chủ</a><a href="#about">Giới thiệu</a><a href="#skills">Năng lực</a><a href="#projects">Dự án</a><a href="#services">Dịch vụ</a><a href="#faq">Hỏi đáp</a>
+  </nav>
+  <a class="btn pri hcta" href="#contact">Nhận tư vấn SEO</a>
+  <button class="burger" id="burger" aria-label="Mở menu" aria-expanded="false">☰</button>
+ </div>
+</header>
+
+<main>
+<section class="hero" id="home">
+ <div class="ghost" aria-hidden="true">SEO</div>
+ <div class="wrap hgrid">
+  <div>
+   <div class="badges"><span>SEO tổng thể</span><span>Technical SEO</span><span>Website WordPress</span></div>
+   <h1>Xin chào, tôi là <span class="name">Phạm Trọng Hiếu</span></h1>
+   <p class="role">SEO Specialist • Website Developer</p>
+   <p class="lead">Tôi giúp website doanh nghiệp được Google hiểu đúng và xếp hạng bền vững: từ nghiên cứu từ khoá, xây dựng cấu trúc chủ đề, tối ưu kỹ thuật đến viết và audit nội dung theo Semantic SEO. Mục tiêu cuối cùng là traffic có chuyển đổi, không phải con số cho đẹp.</p>
+   <div class="cta"><a class="btn pri" href="#contact">Liên hệ ngay →</a><a class="btn" href="#projects">Xem dự án</a></div>
+   <div class="tags"><span class="tag">Keyword Research</span><span class="tag">Topical Map</span><span class="tag">Semantic / EAV</span><span class="tag">On-page</span><span class="tag">Rank Math</span><span class="tag">GSC · GA4</span></div>
+  </div>
+  <div class="serp" aria-label="Minh hoạ kết quả tìm kiếm Google với website ở vị trí số 1">
+   <div class="float">Top 1 Google</div>
+   <div class="sbar"><i></i>dịch vụ seo website uy tín</div>
+   <div class="res top"><div class="pos">1</div><div><div class="u">phamtronghieu.id.vn › dich-vu-seo</div><div class="t">Dịch vụ SEO website tổng thể – Bền vững, đo lường được</div><div class="d">Audit miễn phí, lộ trình rõ ràng theo từng tháng, báo cáo minh bạch từ Search Console…</div></div></div>
+   <div class="res"><div class="pos">2</div><div><div class="u">doithu-a.vn › seo</div><div class="t">Dịch vụ SEO giá rẻ</div></div></div>
+   <div class="res"><div class="pos">3</div><div><div class="u">doithu-b.com › blog</div><div class="t">SEO là gì? Hướng dẫn cơ bản</div></div></div>
+   <div class="chart">
+    <div class="cap"><span>Vị trí trung bình theo tuần</span><b id="posNow">#1</b></div>
+    <div class="fig"><svg id="rank" role="img" aria-label="Đường thứ hạng đi từ vị trí 48 lên vị trí 1"></svg></div>
+   </div>
+  </div>
+ </div>
+ <div class="wrap"><a class="scroll-hint" href="#about"><span></span>Cuộn xuống</a></div>
+</section>
+
+<section class="band about" id="about">
+ <div class="ghost" aria-hidden="true">GIỚI THIỆU</div>
+ <div class="wrap">
+  <p class="kick">Giới thiệu</p>
+  <h2>SEO dựa trên dữ liệu, nội dung dựa trên người đọc</h2>
+  <div class="agrid">
+   <div>
+    <p class="slogan">Keyword Research. <em>Technical SEO.</em> Semantic Content. Website. Báo cáo minh bạch.</p>
+    <p class="lead">Tôi làm SEO theo hướng thực chiến: phân tích search intent và đối thủ top 1–3, dựng topical map, tối ưu title – meta – sapo – heading, chống ăn thịt từ khoá và xử lý kỹ thuật để Google crawl, index đầy đủ. Song song, tôi trực tiếp xây dựng và tối ưu website WordPress nên có thể sửa tận gốc thay vì chỉ đưa ra khuyến nghị.</p>
+    <blockquote class="quote">“Một bài viết lên top là kết quả của cấu trúc đúng, nội dung đủ sâu và kỹ thuật sạch — không phải mẹo.”</blockquote>
+   </div>
+   <div class="focus">
+    <div class="card"><h3>SEO tổng thể</h3><p>Lộ trình theo tháng, từ audit đến tăng trưởng traffic.</p></div>
+    <div class="card"><h3>Technical SEO</h3><p>Crawl, index, tốc độ, schema, sitemap, redirect.</p></div>
+    <div class="card"><h3>Content SEO</h3><p>Outline, EAV, NLP, E-E-A-T, internal link.</p></div>
+    <div class="card"><h3>Website</h3><p>WordPress chuẩn SEO, Rank Math, tối ưu mobile.</p></div>
+   </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <p class="note">Các con số trên là số mẫu — hãy thay bằng số thật của bạn trong mảng STATS ở cuối file.</p>
+ </div>
+</section>
+
+<section class="band" id="skills">
+ <div class="ghost" aria-hidden="true">SKILLS</div>
+ <div class="wrap">
+  <p class="kick">Năng lực</p>
+  <h2>Năng lực kỹ thuật</h2>
+  <div class="sgrid" id="skillGrid"></div>
+ </div>
+</section>
+
+<section class="band about" id="projects">
+ <div class="ghost" aria-hidden="true">DỰ ÁN</div>
+ <div class="wrap">
+  <p class="kick">Dự án</p>
+  <h2>Dự án tiêu biểu</h2>
+  <p class="lead">Mỗi dự án mô tả đúng phần việc SEO tôi đảm nhận. Thay hoặc bổ sung dự án trong mảng PROJECTS.</p>
+  <div class="plist" id="plist"></div>
+  <div class="two">
+   <div>
+    <h3 style="margin-bottom:14px">Công cụ & quy trình tự xây dựng</h3>
+    <div class="mini">
+     <div class="card"><h3>Bộ quy trình audit bài viết</h3><div class="tags"><span class="tag">Checklist 14 tiêu chí</span><span class="tag">AI</span></div><p>Audit title, meta, sapo, heading, mật độ từ khoá, internal link và ảnh theo một checklist cố định để kết quả lặp lại được.</p></div>
+     <div class="card"><h3>Theo dõi thứ hạng & báo cáo</h3><div class="tags"><span class="tag">GSC</span><span class="tag">Google Sheets</span></div><p>Gom dữ liệu Search Console theo nhóm từ khoá, đánh dấu từ khoá top 4–10 để ưu tiên tối ưu.</p></div>
+     <div class="card"><h3>Viết & audit nội dung với AI</h3><div class="tags"><span class="tag">Prompt</span><span class="tag">Semantic SEO</span></div><p>Dùng AI để lên outline, viết nháp và rà soát, có bước kiểm tra thủ công về độ chính xác và giọng văn.</p></div>
+    </div>
+   </div>
+   <div>
+    <h3 style="margin-bottom:14px">Quá trình làm việc</h3>
+    <div class="tl" id="timeline"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="services">
+ <div class="ghost" aria-hidden="true">SERVICES</div>
+ <div class="wrap">
+  <p class="kick">Dịch vụ</p>
+  <h2>Tôi có thể giúp gì cho website của bạn</h2>
+  <div class="svc" id="svc"></div>
+ </div>
+</section>
+
+<section class="band about" id="faq">
+ <div class="wrap">
+  <p class="kick">Hỏi đáp</p>
+  <h2>Câu hỏi thường gặp về dịch vụ SEO</h2>
+  <div class="faq" id="faqList"></div>
+ </div>
+</section>
+
+<section class="band" id="contact">
+ <div class="ghost" aria-hidden="true">CONTACT</div>
+ <div class="wrap">
+  <p class="kick">Hợp tác</p>
+  <h2>Liên hệ</h2>
+  <div class="cgrid">
+   <div class="card">
+    <h3>Cùng trao đổi về website của bạn</h3>
+    <p class="lead">Bạn cần audit SEO, lên lộ trình tăng traffic hay làm lại website chuẩn SEO? Gửi tôi đường dẫn website và mục tiêu, tôi sẽ phản hồi kèm vài nhận định ban đầu.</p>
+    <div class="info">
+     <div><span class="ic">✉</span><span><small>Email</small><span id="cEmail">Cập nhật email</span></span></div>
+     <div><span class="ic">☎</span><span><small>Điện thoại / Zalo</small><span id="cPhone">Cập nhật số điện thoại</span></span></div>
+     <div><span class="ic">⌖</span><span><small>Địa điểm</small><span id="cPlace">Cập nhật địa điểm</span></span></div>
+    </div>
+   </div>
+   <form class="card" id="form" novalidate>
+    <label>Họ và tên<input id="fName" name="name" autocomplete="name" required></label>
+    <label>Email của bạn<input id="fMail" name="email" type="email" autocomplete="email" required></label>
+    <label>Website cần SEO<input id="fSite" name="website" type="url" placeholder="https://"></label>
+    <label>Nội dung<textarea id="fMsg" name="message" required></textarea></label>
+    <button class="btn pri" type="submit">Gửi tin nhắn</button>
+    <p class="msg" id="fOut" role="status"></p>
+   </form>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap">
+  <a class="logo" href="#home">Phạm Trọng Hiếu</a>
+  <span>SEO Specialist • Website Developer</span>
+  <nav><a href="#about">Giới thiệu</a><a href="#skills">Năng lực</a><a href="#projects">Dự án</a><a href="#services">Dịch vụ</a><a href="#contact">Liên hệ</a></nav>
+  <small>© <span id="yr"></span> phamtronghieu.id.vn</small>
+ </div>
+</footer>
+
+<script>
+{
+/* ====== SỬA NỘI DUNG Ở ĐÂY ====== */
+const CONTACT={email:"",phone:"",place:""};
+const STATS=[["3+","Năm làm SEO"],["50+","Website đã tối ưu"],["1.000+","Bài viết audit"],["8","Nhóm năng lực"]];
+const SKILLS=[
+ ["Nghiên cứu từ khoá & Search Intent",["Keyword Research","Phân cụm từ khoá","Search Intent","Phân tích SERP","Đối thủ top 1–3"]],
+ ["Semantic SEO & Topical Map",["Topical Map","Entity","EAV","NLP","Chống ăn thịt từ khoá"]],
+ ["On-page SEO",["Title & Meta","Sapo","Heading H1–H3","Internal Link","Alt ảnh","CTR"]],
+ ["Technical SEO",["Crawlability","Indexability","Core Web Vitals","Schema","Sitemap","Redirect 301","Canonical"]],
+ ["Content SEO & E-E-A-T",["Content Brief","Outline","Audit nội dung","E-E-A-T","Local SEO"]],
+ ["Website & CMS",["WordPress","Rank Math","Flatsome","HTML/CSS","Tối ưu mobile"]],
+ ["Đo lường & Công cụ",["Google Search Console","GA4","GTM","Ahrefs","Screaming Frog","PageSpeed Insights"]],
+ ["AI & Tự động hoá SEO",["AI viết & audit","Prompt Engineering","Google Sheets","Báo cáo tự động"]]
+];
+const PROJECTS=[
+ {name:"Kho Nhà Mẫu Đẹp",url:"https://khonhamaudep.com",cat:"Kiến trúc · Xây dựng",color:"#2f7d5b",
+  desc:"Xây dựng topical map cho nhóm từ khoá mẫu nhà, thiết kế nhà, xây nhà trọn gói; viết và audit bài theo EAV, tối ưu title – meta – sapo, chống ăn thịt từ khoá và chuẩn hoá alt ảnh.",
+  tags:["Content SEO","Semantic SEO","On-page"]},
+ {name:"Kiến Vệ Sinh",url:"https://kienvesinh.com",cat:"Dịch vụ · Local SEO",color:"#1f6fb2",
+  desc:"Triển khai hệ thống trang dịch vụ theo khu vực (hút bể phốt, thông tắc cống), mỗi khu vực một nội dung riêng; audit hàng loạt theo thứ hạng và tối ưu bài top 4–10.",
+  tags:["Local SEO","Landing page khu vực","Audit"]},
+ {name:"Trắc Nghiệm Plus",url:"https://tracnghiemplus.com",cat:"Giáo dục",color:"#b8641c",
+  desc:"Chuẩn hoá cấu trúc chuyên mục theo môn học, tối ưu tên đề và URL, rà soát index và liên kết nội bộ cho kho đề thi lớn.",
+  tags:["Technical SEO","Kiến trúc site","Index"]}
+];
+const TIMELINE=[
+ {yr:"Hiện tại",t:"SEO Specialist · Freelance",li:["Lên chiến lược và triển khai SEO tổng thể cho website dịch vụ, kiến trúc, giáo dục.","Viết, audit nội dung theo SOP riêng: EAV, intent, E-E-A-T, internal link.","Xử lý Technical SEO và tối ưu website WordPress."]},
+ {yr:"Trước đó",t:"Content & On-page SEO",li:["Nghiên cứu từ khoá, viết content brief và outline.","Tối ưu title, meta, heading để tăng CTR."]}
+];
+const SERVICES=[
+ ["Audit SEO website","Rà soát kỹ thuật, nội dung, cấu trúc và liên kết; trả về danh sách lỗi có bằng chứng và top 5 việc cần làm trước.","M4 11a7 7 0 1 0 14 0 7 7 0 0 0-14 0Zm12 5 5 5"],
+ ["SEO tổng thể","Lộ trình theo tháng: nghiên cứu từ khoá, topical map, nội dung, onpage, offpage và báo cáo định kỳ.","M3 17l6-6 4 4 8-8M15 7h6v6"],
+ ["Technical SEO","Xử lý crawl, index, canonical, redirect, sitemap, schema và tốc độ tải trang (Core Web Vitals).","M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"],
+ ["Content SEO","Content brief, outline, viết mới và audit bài cũ theo Semantic SEO, chống ăn thịt từ khoá.","M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"],
+ ["Thiết kế website chuẩn SEO","Website WordPress tối ưu mobile, tốc độ, cấu trúc URL và schema ngay từ đầu.","M3 5h18v14H3zM3 9h18"],
+ ["Local SEO & Google Maps","Tối ưu hồ sơ doanh nghiệp, trang dịch vụ theo khu vực và tín hiệu địa phương.","M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11Zm0-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"]
+];
+const FAQ=[
+ ["Bao lâu thì website lên top Google?","Tuỳ độ khó từ khoá và tình trạng website. Từ khoá ngách thường thấy chuyển biến sau 1–3 tháng; từ khoá cạnh tranh cần 4–6 tháng trở lên. Tôi sẽ đưa ra ước lượng cụ thể sau khi audit."],
+ ["Có cam kết thứ hạng không?","Không ai kiểm soát được thuật toán Google, nên tôi cam kết đầu việc, tiến độ và báo cáo minh bạch thay vì hứa vị trí cụ thể."],
+ ["Website của tôi không dùng WordPress thì có SEO được không?","Được. Phần chiến lược và nội dung không phụ thuộc nền tảng; phần kỹ thuật sẽ phối hợp với đội lập trình của bạn."],
+ ["Báo cáo SEO gồm những gì?","Số liệu Search Console (click, hiển thị, CTR, vị trí), thứ hạng nhóm từ khoá, việc đã làm trong kỳ và kế hoạch kỳ tới."]
+];
+/* ================================== */
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const host=u=>u.replace(/^https?:\/\//,"").replace(/\/$/,"");
+const ico=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22e39a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+
+$("stats").innerHTML=STATS.map(([n,l])=>`<div class="stat rv"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join("");
+$("skillGrid").innerHTML=SKILLS.map(([t,a])=>`<div class="card sk rv"><h3><i></i>${esc(t)}</h3><div class="tags">${a.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></div>`).join("");
+
+const shot=(p)=>`<div class="shot"><div class="bar"><i></i><i></i><i></i><span>${esc(host(p.url))}</span></div>
+<svg viewBox="0 0 400 220" role="img" aria-label="Minh hoạ giao diện ${esc(p.name)}">
+<rect width="400" height="220" fill="#fbfcfb"/><rect width="400" height="34" fill="${p.color}"/>
+<rect x="16" y="12" width="70" height="10" rx="3" fill="#fff" opacity=".9"/>
+${[0,1,2,3].map(i=>`<rect x="${210+i*44}" y="14" width="34" height="6" rx="3" fill="#fff" opacity=".7"/>`).join("")}
+<rect x="16" y="52" width="180" height="16" rx="4" fill="#1d2b25"/><rect x="16" y="76" width="150" height="16" rx="4" fill="${p.color}"/>
+<rect x="16" y="104" width="170" height="6" rx="3" fill="#b7c3bd"/><rect x="16" y="116" width="140" height="6" rx="3" fill="#b7c3bd"/>
+<rect x="16" y="136" width="80" height="22" rx="11" fill="${p.color}"/>
+<rect x="216" y="48" width="168" height="112" rx="10" fill="${p.color}" opacity=".18"/>
+<path d="M232 146l34-40 26 26 20-18 56 32z" fill="${p.color}" opacity=".55"/><circle cx="350" cy="78" r="12" fill="${p.color}" opacity=".5"/>
+${[0,1,2].map(i=>`<rect x="${16+i*128}" y="174" width="112" height="34" rx="8" fill="#eef2f0"/><rect x="${26+i*128}" y="184" width="60" height="6" rx="3" fill="#9aa9a2"/><rect x="${26+i*128}" y="196" width="40" height="5" rx="2.5" fill="${p.color}" opacity=".6"/>`).join("")}
+</svg></div>`;
+$("plist").innerHTML=PROJECTS.map((p,i)=>`<article class="card proj rv"><div>
+<div class="num">${String(i+1).padStart(2,"0")}</div><p class="cat">${esc(p.cat)}</p><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>
+<div class="row"><div class="tags">${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div><a href="${esc(p.url)}" target="_blank" rel="noopener">Xem website ↗</a></div>
+</div>${shot(p)}</article>`).join("");
+
+$("timeline").innerHTML=TIMELINE.map(x=>`<div class="it"><div class="yr">${esc(x.yr)}</div><h3>${esc(x.t)}</h3><ul>${x.li.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`).join("");
+$("svc").innerHTML=SERVICES.map(([t,d,p])=>`<div class="card rv"><div class="ic">${ico(p)}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("");
+$("faqList").innerHTML=FAQ.map(([q,a],i)=>`<details${i?"":" open"}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+
+/* FAQPage schema từ cùng dữ liệu */
+const ld=document.createElement("script");ld.type="application/ld+json";
+ld.textContent=JSON.stringify({"@context":"https://schema.org","@type":"FAQPage","mainEntity":FAQ.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))});
+document.head.appendChild(ld);
+
+if(CONTACT.email)$("cEmail").innerHTML=`<a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>`;
+if(CONTACT.phone)$("cPhone").innerHTML=`<a href="tel:${esc(CONTACT.phone)}">${esc(CONTACT.phone)}</a>`;
+if(CONTACT.place)$("cPlace").textContent=CONTACT.place;
+$("yr").textContent=new Date().getFullYear();
+
+/* biểu đồ thứ hạng */
+const R=[48,41,37,30,24,19,15,11,8,6,4,3,2,1];
+const svg=$("rank");
+const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const pad=8,mx=50;
+ const pts=R.map((v,i)=>[pad+i*(W-2*pad)/(R.length-1),pad+(v-1)/(mx-1)*(H-2*pad)]);
+ const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+ const last=pts[pts.length-1];
+ svg.innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22e39a" stop-opacity=".35"/><stop offset="1" stop-color="#22e39a" stop-opacity="0"/></linearGradient></defs>
+ ${[0,1,2,3].map(i=>`<line x1="0" x2="${W}" y1="${pad+i*(H-2*pad)/3}" y2="${pad+i*(H-2*pad)/3}" stroke="#1a3229"/>`).join("")}
+ <path d="${d} L${last[0]} ${H} L${pts[0][0]} ${H}Z" fill="url(#g)"/>
+ <path d="${d}" fill="none" stroke="#22e39a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+ <circle cx="${last[0]-2}" cy="${last[1]+2}" r="5" fill="#22e39a" stroke="#07110d" stroke-width="2"/>`;};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+/* menu mobile */
+const menu=$("menu"),bg=$("burger");
+bg.addEventListener("click",()=>{const o=menu.classList.toggle("open");bg.setAttribute("aria-expanded",o)});
+menu.addEventListener("click",e=>{if(e.target.tagName==="A"){menu.classList.remove("open");bg.setAttribute("aria-expanded","false")}});
+
+/* menu active theo vị trí cuộn */
+const links=[...menu.querySelectorAll("a")];
+const so=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id))}),{rootMargin:"-45% 0px -50% 0px"});
+document.querySelectorAll("main section[id]").forEach(s=>so.observe(s));
+
+/* hiệu ứng xuất hiện */
+const rvo=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");rvo.unobserve(en.target)}}),{threshold:.12});
+document.querySelectorAll(".rv").forEach(el=>rvo.observe(el));
+
+/* form: chưa có máy chủ nhận — gắn Contact Form 7 / Google Form khi đưa lên website */
+$("form").addEventListener("submit",e=>{e.preventDefault();
+ const ok=$("fName").value.trim()&&/\S+@\S+\.\S+/.test($("fMail").value)&&$("fMsg").value.trim();
+ $("fOut").textContent=ok?"Form chưa được kết nối nơi nhận. Hãy gắn Contact Form 7 hoặc Google Form khi đưa trang lên website.":"Vui lòng điền họ tên, email hợp lệ và nội dung.";});
+}
+</script>
+</body>
+</html>
