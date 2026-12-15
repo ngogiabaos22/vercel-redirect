@@ -1,7 +1,7 @@
 === TNP Trắc nghiệm (IQ, EQ, AQ, DISC, MBTI, Holland) ===
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 2.9.0
+Stable tag: 2.9.1
 
 Tạo bài test IQ, EQ, DISC, MBTI, Holland cho WordPress: quản trị câu hỏi, chấm điểm trên máy chủ, trang kết quả chi tiết cho từng loại, lưu và thống kê kết quả.
 
@@ -85,6 +85,7 @@ Bắt người làm bài làm nhiệm vụ của Traffic Hila (traffic.io.vn) v�
   gửi mã sang Hila (/iats/v1/code/verify) để kiểm tra; đúng mới chấm điểm và trả kết quả, sai thì popup báo lỗi để nhập lại.
 * Kết quả chỉ được tính sau khi mã đúng; mỗi mã dùng một lần, mỗi lượt làm bài cần một mã.
 * Nếu máy chủ Traffic Hila không phản hồi hoặc lỗi, kết quả không được mở: popup báo "Chưa kiểm tra được mã nhiệm vụ…" để người làm bài thử lại sau (bài làm vẫn giữ trên trang).
+* Hết nhiệm vụ: trước khi mở popup, plugin hỏi Traffic Hila còn nhiệm vụ cho người này không. Nếu Hila báo không còn (người này đã làm hết nhiệm vụ của tag hôm nay, hoặc mọi nhiệm vụ đã đạt giới hạn / đang tắt) thì cho xem kết quả luôn, không hiện popup. Tối đa 20 lần mỗi IP mỗi ngày.
 
 == Mở bài test bằng nút (cửa sổ bật lên) ==
 Bấm nút là bài test hiện ngay trong cửa sổ bật lên, vào thẳng câu 1, không cần trang riêng. Dùng được với mọi nút/liên kết trên web (Flatsome Button, menu, ảnh…):

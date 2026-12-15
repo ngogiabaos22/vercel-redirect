@@ -437,7 +437,7 @@
 		};
 	};
 
-	Quiz.prototype.send = function (code) {
+	Quiz.prototype.send = function (code, noTask) {
 		var st = this.st;
 		return fetch(this.cfg.api + '/submit', {
 			method: 'POST',
@@ -449,6 +449,7 @@
 				age: st.needsAge ? st.age : 0,
 				elapsed: Math.round((st.finishedAt - st.startedAt) / 1000),
 				task_code: code || '',
+				no_task: noTask ? 1 : 0,
 				page: window.location.href
 			})
 		}).then(function (r) { return r.json().then(function (d) { if (!r.ok) { throw d; } return d; }); });
@@ -492,11 +493,72 @@
 		return scripts[src];
 	}
 
+	// Nguồn truy cập gửi kèm khi lấy nhiệm vụ (giống popup Traffic Hila).
+	function trafficSource() {
+		var data = null;
+		try {
+			data = JSON.parse(localStorage.getItem('tqp_traffic_source') || sessionStorage.getItem('tqp_traffic_source') ||
+				localStorage.getItem('ts_traffic_source') || sessionStorage.getItem('ts_traffic_source'));
+		} catch (e) { /* bỏ qua */ }
+		if (!data) {
+			var q = new URLSearchParams(window.location.search);
+			data = {
+				utm_source: q.get('utm_source') || '', utm_medium: q.get('utm_medium') || '', utm_campaign: q.get('utm_campaign') || '',
+				click_id: q.get('gclid') || q.get('fbclid') || q.get('ttclid') || q.get('gbraid') || q.get('wbraid') || q.get('gad_source') || '',
+				referrer: document.referrer || ''
+			};
+		}
+		return JSON.stringify(data);
+	}
+
+	// Hỏi Traffic Hila còn nhiệm vụ cho người này không: 'task' | 'none' (hết nhiệm vụ) | 'down' (lỗi mạng / máy chủ).
+	// Nhiệm vụ được giữ cho IP này 60 phút, nên popup mở ngay sau đó hiện đúng nhiệm vụ vừa lấy.
+	function checkTask(task) {
+		var ctrl = window.AbortController ? new AbortController() : null;
+		var timer = setTimeout(function () { if (ctrl) { ctrl.abort(); } }, 15000);
+		return fetch(task.api + '/task?tag=' + encodeURIComponent(task.tag || '') + '&url=' + encodeURIComponent(window.location.href) +
+			'&ts_source=' + encodeURIComponent(trafficSource()), ctrl ? { signal: ctrl.signal } : {})
+			.then(function (r) { return r.json(); })
+			.then(function (j) {
+				clearTimeout(timer);
+				if (j && j.success && j.data && j.data.id) { return 'task'; }
+				return j && j.success === false ? 'none' : 'down';
+			}, function () { clearTimeout(timer); return 'down'; });
+	}
+
 	Quiz.prototype.taskGate = function (btn) {
 		var self = this, st = this.st, label = /^Đang/.test(btn.textContent) ? 'Xem kết quả' : btn.textContent;
+		var fail = function (msg) {
+			btn.disabled = false;
+			btn.textContent = label;
+			self.showErr(msg);
+		};
 		btn.disabled = true;
 		btn.textContent = 'Đang tải nhiệm vụ…';
 		this.showErr('');
+		(st.task.api ? checkTask(st.task) : Promise.resolve('task')).then(function (state) {
+			if (state === 'down') {
+				fail('Không tải được nhiệm vụ. Kiểm tra kết nối mạng rồi bấm lại.');
+				return;
+			}
+			if (state === 'none') { // hết nhiệm vụ cho người này: xem kết quả luôn
+				btn.textContent = 'Đang chấm điểm…';
+				self.send('', true).then(function (res) {
+					st.unlocked = true;
+					st.stage = 'done';
+					self.renderResult(res);
+				}, function (e) {
+					if (e && e.code === 'tnp_task_available') { self.openTaskPopup(btn, label); return; }
+					fail((e && e.message) || 'Không gửi được bài. Kiểm tra kết nối mạng rồi thử lại.');
+				});
+				return;
+			}
+			self.openTaskPopup(btn, label);
+		});
+	};
+
+	Quiz.prototype.openTaskPopup = function (btn, label) {
+		var self = this, st = this.st;
 		loadScript(st.task.script).then(function () {
 			btn.disabled = false;
 			btn.textContent = label;

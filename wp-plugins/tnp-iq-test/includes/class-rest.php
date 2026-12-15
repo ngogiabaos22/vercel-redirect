@@ -10,6 +10,7 @@ class TNP_IQ_Rest {
 
 	const NS             = 'tnp-iq/v1';
 	const RATE_PER_HOUR  = 30;
+	const NO_TASK_PER_DAY = 20; // số lần mỗi IP được xem kết quả khi Traffic Hila báo hết nhiệm vụ
 
 	public static function init() {
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
@@ -36,6 +37,7 @@ class TNP_IQ_Rest {
 				'age'     => array( 'type' => 'integer', 'minimum' => 0, 'maximum' => 100 ), // bắt buộc với IQ (kiểm tra trong submit)
 				'elapsed' => array( 'type' => 'integer', 'minimum' => 0 ),
 				'task_code' => array( 'type' => 'string', 'maxLength' => 64 ), // mã nhiệm vụ (bài có yêu cầu nhiệm vụ)
+				'no_task'   => array( 'type' => 'boolean', 'default' => false ), // Traffic Hila báo hết nhiệm vụ cho người này
 				'page'      => array( 'type' => 'string', 'maxLength' => 2000 ), // trang người dùng đang làm bài
 			),
 		) );
@@ -66,6 +68,7 @@ class TNP_IQ_Rest {
 		$server = TNP_IQ_Settings::get( 'task_server' );
 		return array(
 			'tag'    => $task['tag'],
+			'api'    => $server . '/wp-json/iats/v1',
 			'script' => $server . '/wp-content/plugins/traffic-hila/assets/js/task-popup.js',
 		);
 	}
@@ -94,6 +97,18 @@ class TNP_IQ_Rest {
 			return true;
 		}
 		$code = sanitize_text_field( (string) $req['task_code'] );
+		if ( '' === $code && $req['no_task'] ) {
+			// Traffic Hila báo hết nhiệm vụ cho người này (đã làm hết nhiệm vụ của tag hôm nay, hoặc nhiệm vụ đạt giới hạn):
+			// cho xem kết quả để không bị kẹt. Giới hạn số lần mỗi IP mỗi ngày để hạn chế lạm dụng.
+			$skip = 'tnp_iq_notask_' . self::ip_hash() . '_' . gmdate( 'Ymd' );
+			$used = (int) get_transient( $skip );
+			if ( $used >= self::NO_TASK_PER_DAY ) {
+				return new WP_Error( 'tnp_task_required', 'Vui lòng làm nhiệm vụ và nhập mã để xem kết quả.', array( 'status' => 403 ) );
+			}
+			set_transient( $skip, $used + 1, DAY_IN_SECONDS );
+			set_transient( $unlock, 1, 6 * HOUR_IN_SECONDS );
+			return true;
+		}
 		if ( '' === $code ) {
 			return new WP_Error( 'tnp_task_required', 'Vui lòng làm nhiệm vụ và nhập mã để xem kết quả.', array( 'status' => 403 ) );
 		}
