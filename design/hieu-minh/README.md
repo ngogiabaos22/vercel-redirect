@@ -7,3 +7,8 @@ Mở `index.html` bằng trình duyệt là chạy, không cần cài đặt.
 - `style.css`: màu và bố cục, sáng và tối
 
 Dữ liệu là mẫu và chỉ lưu trong trình duyệt. Chưa có máy chủ, đăng nhập thật hay đối tác nhiệm vụ thật.
+
+## Linh vật
+
+`mascot.js` vẽ toàn bộ nhân vật bằng SVG, không dùng ảnh ngoài. `M('cat', { mood, prop, acc, shirt, scarf, pose })` trả về một hình.
+`CAST` gán con vật cho 16 kiểu tính cách, `ACTOR` gán cho từng bài và từng môn.
