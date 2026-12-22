@@ -400,12 +400,15 @@ const GIFTS = [
 ];
 const TERMS = {
   'dk-doi-qua': ['Điều khoản đổi quà', [
-    ['Credit là gì', 'Credit là điểm thưởng khuyến khích học tập. Credit không phải tiền, không quy đổi thành tiền mặt và không chuyển cho tài khoản khác.'],
-    ['Cách nhận', 'Mỗi nhiệm vụ hoàn thành được 500 credit, tối đa 40 nhiệm vụ mỗi ngày. Sau mỗi đợt 20 nhiệm vụ cần nghỉ 3 giờ. Làm lại một bài vẫn được tính.'],
-    ['Khi nào không được cộng', 'Bài làm quá nhanh, chưa trả lời đủ câu, hoặc chọn cùng một phương án cho mọi câu sẽ không được cộng credit.'],
-    ['Khi chưa đăng nhập', 'Credit được giữ trên trình duyệt 7 ngày. Lúc đăng nhập, bạn chọn có cộng vào tài khoản hay không.'],
-    ['Đổi quà', 'Credit được giữ ngay khi gửi yêu cầu. Yêu cầu được duyệt trong 1–3 ngày làm việc. Bị từ chối hoặc tự huỷ khi còn chờ thì credit được hoàn lại.'],
-    ['Gian lận', 'Dùng nhiều tài khoản, công cụ tự động hoặc thông tin không chính chủ có thể bị thu hồi credit và khoá tính năng đổi quà.']]],
+    ['Credit là gì', 'Credit là điểm thưởng khuyến khích học tập. Credit không phải tiền, không quy đổi thành tiền mặt, không mua bán và không chuyển cho tài khoản khác. Giá quà, danh sách quà và mức credit có thể thay đổi; thay đổi được báo trên trang này.'],
+    ['Cách nhận credit', 'Mỗi nhiệm vụ nhập đúng mã được 500 credit, dù là nhiệm vụ nhận nhanh hay nhiệm vụ sau khi nộp bài. Mỗi ngày tính tối đa 40 nhiệm vụ, chia thành hai đợt 20, nghỉ 3 giờ tính từ nhiệm vụ cuối của đợt. Làm lại một bài vẫn được tính.'],
+    ['Khi nào không được cộng', 'Bài làm quá nhanh, chưa trả lời đủ câu, chọn cùng một phương án cho mọi câu, hoặc nhiệm vụ làm trong giờ nghỉ sẽ không được cộng credit.'],
+    ['Khi chưa đăng nhập', 'Credit được giữ trên trình duyệt đó trong 7 ngày. Lúc đăng nhập, bạn chọn có cộng vào tài khoản hay không. Giới hạn mỗi ngày vẫn áp dụng.'],
+    ['Một tài khoản, một thiết bị', 'Mỗi tài khoản đăng nhập trên một thiết bị tại một thời điểm. Đăng nhập ở máy mới thì máy cũ tự đăng xuất.'],
+    ['Đổi quà', 'Cần email đã xác thực và thông tin chính chủ. Credit được giữ ngay khi gửi yêu cầu, thường duyệt trong 1–3 ngày làm việc. Yêu cầu bị từ chối hoặc bạn tự huỷ khi còn chờ thì credit được hoàn lại. Mỗi số điện thoại chỉ nhận quà cho một tài khoản.'],
+    ['Nhận thẻ và sách', 'Mã thẻ chỉ hiện trên trang sau khi đăng nhập, không gửi qua email hay tin nhắn. Thẻ dùng cho đúng nhà mạng bạn chọn; nạp xong hãy bấm “Đánh dấu đã nạp”. Sách được gửi tới địa chỉ bạn điền.'],
+    ['Gian lận', 'Dùng nhiều tài khoản, công cụ tự động, thông tin không chính chủ hoặc lạm dụng lỗi có thể bị từ chối yêu cầu, thu hồi credit và khoá tính năng đổi quà.'],
+    ['Dữ liệu cá nhân', 'Họ tên, năm sinh, số điện thoại, email và địa chỉ nhận chỉ dùng để xác minh chủ tài khoản, chống gian lận và giao quà. Dữ liệu chỉ chia sẻ với đơn vị nạp thẻ, giao quà.']]],
   'dk-su-dung': ['Điều khoản sử dụng', [
     ['Phạm vi', 'Các bài trắc nghiệm phục vụ học tập và tự tìm hiểu bản thân.'],
     ['Kết quả sàng lọc', 'Bài về sức khoẻ tinh thần chỉ để sàng lọc, không thay thế chẩn đoán của bác sĩ hay chuyên gia.'],
@@ -417,3 +420,10 @@ const TERMS = {
     ['Kết quả sức khoẻ', 'Kết quả bài sàng lọc chỉ mình bạn xem được và có thể xoá bất cứ lúc nào trong Lịch sử.'],
     ['Quyền của bạn', 'Bạn có thể sửa, tải hoặc xoá toàn bộ dữ liệu trong phần Tài khoản.']]]
 };
+/* Nhiệm vụ mẫu. Bản thật: thay danh sách này bằng nhiệm vụ máy chủ lấy từ đối tác. */
+const QUESTS = [
+  { by: 'Đối tác mẫu A', t: '5 cách ghi nhớ từ vựng lâu quên' },
+  { by: 'Đối tác mẫu B', t: 'Lập thời gian biểu ôn thi trong 15 phút' },
+  { by: 'Đối tác mẫu C', t: 'Chọn sách tham khảo lớp 12 thế nào' },
+  { by: 'Đối tác mẫu D', t: 'Ngủ đủ giấc giúp nhớ bài ra sao' }
+];
