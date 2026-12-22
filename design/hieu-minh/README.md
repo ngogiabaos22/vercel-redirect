@@ -21,3 +21,10 @@ Dữ liệu là mẫu và chỉ lưu trong trình duyệt. Chưa có máy chủ,
 
 Danh sách mẫu là `QUESTS` trong `data.js`. Luồng nằm trong `app.js`, mục "nhiệm vụ lấy mã": `startQuest`, `qOpen`, `finishQuest`.
 Bản thật phải để máy chủ cấp nhiệm vụ, kiểm mã và cộng 500 credit; trình duyệt chỉ hiển thị.
+
+## Trang quản trị
+
+`admin.js`, mở bằng `#quan-tri`. Gồm: tổng quan, duyệt đổi quà, nhiệm vụ, người dùng, kho quà, nhật ký.
+Đề thi do plugin riêng quản lý nên không có ở đây.
+Dữ liệu mẫu lưu riêng trên trình duyệt (`hieu-minh-qt-1`), `sync()` đẩy nhiệm vụ và kho quà sang trang người dùng.
+Bản thật: chặn theo vai trò ở máy chủ, mã thẻ và credit chỉ do máy chủ cấp, mọi thao tác ghi nhật ký kèm tên người làm.
