@@ -406,7 +406,7 @@ const TERMS = {
     ['Khi chưa đăng nhập', 'Credit được giữ trên trình duyệt đó trong 7 ngày. Lúc đăng nhập, bạn chọn có cộng vào tài khoản hay không. Giới hạn mỗi ngày vẫn áp dụng.'],
     ['Một tài khoản, một thiết bị', 'Mỗi tài khoản đăng nhập trên một thiết bị tại một thời điểm. Đăng nhập ở máy mới thì máy cũ tự đăng xuất.'],
     ['Đổi quà', 'Cần email đã xác thực và thông tin chính chủ. Credit được giữ ngay khi gửi yêu cầu, thường duyệt trong 1–3 ngày làm việc. Yêu cầu bị từ chối hoặc bạn tự huỷ khi còn chờ thì credit được hoàn lại. Mỗi số điện thoại chỉ nhận quà cho một tài khoản.'],
-    ['Nhận thẻ và sách', 'Mã thẻ chỉ hiện trên trang sau khi đăng nhập, không gửi qua email hay tin nhắn. Thẻ dùng cho đúng nhà mạng bạn chọn; nạp xong hãy bấm “Đánh dấu đã nạp”. Sách được gửi tới địa chỉ bạn điền.'],
+    ['Nhận thẻ và sách', 'Mã thẻ chỉ hiện trên trang sau khi đăng nhập, không gửi qua email hay tin nhắn. Thẻ dùng cho đúng nhà mạng bạn chọn; thẻ không nạp được thì gửi ở mục Khiếu nại. Sách được gửi tới địa chỉ bạn điền.'],
     ['Giới hạn đổi quà', 'Mỗi lúc chỉ có một yêu cầu đang chờ. Số lần đổi trong 7 ngày và mức tối đa của lần đầu hiện ngay ở trang Đổi quà. Khi được yêu cầu bổ sung thông tin, bạn có 3 ngày để trả lời; quá hạn thì yêu cầu tự huỷ và credit được hoàn.'],
     ['Gian lận', 'Dùng nhiều tài khoản, công cụ tự động, thông tin không chính chủ hoặc lạm dụng lỗi có thể bị từ chối yêu cầu, thu hồi credit và khoá tính năng đổi quà.'],
     ['Dữ liệu cá nhân', 'Họ tên, năm sinh, số điện thoại, email và địa chỉ nhận chỉ dùng để xác minh chủ tài khoản, chống gian lận và giao quà. Dữ liệu chỉ chia sẻ với đơn vị nạp thẻ, giao quà.']]],
