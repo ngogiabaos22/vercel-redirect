@@ -30,7 +30,7 @@ Bản thật phải để máy chủ cấp nhiệm vụ, kiểm mã và cộng 5
 
 ## Trang quản trị
 
-`admin.js`, mở bằng `#quan-tri`. Gồm: tổng quan, đổi quà, kho mã thẻ, kho quà, sổ credit, người dùng, cấu hình, nhật ký.
+`admin.js`, mở bằng `#quan-tri`. Gồm: tổng quan, đổi quà, khiếu nại, kho mã thẻ, kho quà, sổ credit, người dùng, cấu hình, phân quyền, nhật ký.
 Đề thi và nhiệm vụ do hệ thống khác quản lý nên không có ở đây.
 
 - `plan()` xếp mỗi đơn vào một luồng: tự duyệt, duyệt tay hoặc tạm giữ, kèm lý do.
@@ -39,3 +39,7 @@ Bản thật phải để máy chủ cấp nhiệm vụ, kiểm mã và cộng 5
 - Dữ liệu mẫu nằm ở `hieu-minh-qt-2` trong trình duyệt.
 
 Bản thật: chạy `plan()` và cấp mã trong cùng một giao dịch ở máy chủ, mã hoá mã thẻ khi lưu, kiểm quyền từng thao tác, để tự duyệt ở trạng thái tắt trong vài tuần đầu.
+
+- Phân quyền: `NEED` nối mỗi quyền với các thao tác. `gate()` ẩn nút, lớp bọc cuối tệp chặn thao tác. Ở bản thật máy chủ phải kiểm lại.
+- Khiếu nại: của người dùng nằm ở `S.kn`, của tài khoản mẫu ở `D.kn`. Xử lý xong đơn thẻ lỗi thì khiếu nại liên quan tự đóng.
+- `testBox()` trong `app.js` là công cụ test (cấp credit, bỏ giới hạn). Xoá trước khi chạy thật.
