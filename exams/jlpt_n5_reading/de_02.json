@@ -1,0 +1,472 @@
+{
+  "title": "Thi thử JLPT - N5 - Đề 2 - Reading",
+  "category": "JLPT",
+  "duration_minutes": 50,
+  "max_score": 100,
+  "groups": [
+    {
+      "group_type": "reading",
+      "instruction": "( )に何を入れますか。1・2・3・4からいちばんいいものを一つえらんでください。",
+      "passage_text": "",
+      "audio": "",
+      "image": "",
+      "points_per_q": 3.125,
+      "questions": [
+        {
+          "question_number": 1,
+          "question_text": "私は あしたの ひこうき( )国へ 帰ります。",
+          "opt_a": "に",
+          "opt_b": "で",
+          "opt_c": "か",
+          "opt_d": "を",
+          "correct_ans": "B",
+          "explanation": "「ひこうきで」: phương tiện đi lại dùng 「で」.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 2,
+          "question_text": "先週 デパートで かばん( )くつなどを 買いました。",
+          "opt_a": "は",
+          "opt_b": "も",
+          "opt_c": "が",
+          "opt_d": "や",
+          "correct_ans": "D",
+          "explanation": "「AやB(など)」= A, B... (liệt kê không đầy đủ).",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 3,
+          "question_text": "私は 毎朝 ７時ごろ 家( )出ます。",
+          "opt_a": "を",
+          "opt_b": "と",
+          "opt_c": "が",
+          "opt_d": "で",
+          "correct_ans": "A",
+          "explanation": "「家を出る」= ra khỏi nhà (điểm xuất phát dùng を).",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 4,
+          "question_text": "きのう スーパーで 田中さん( )会いました。",
+          "opt_a": "を",
+          "opt_b": "の",
+          "opt_c": "で",
+          "opt_d": "に",
+          "correct_ans": "D",
+          "explanation": "「Nに会う」= gặp N.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 5,
+          "question_text": "私の うちの ほんだなは、きょねん 父( )作りました。",
+          "opt_a": "や",
+          "opt_b": "が",
+          "opt_c": "を",
+          "opt_d": "で",
+          "correct_ans": "B",
+          "explanation": "Chủ thể hành động là 父 → 「父が作りました」.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 6,
+          "question_text": "今日 やおやで りんごを 買いました。五つ( )300円でした。",
+          "opt_a": "に",
+          "opt_b": "と",
+          "opt_c": "で",
+          "opt_d": "や",
+          "correct_ans": "C",
+          "explanation": "「数量+で+金額」= tổng cộng bao nhiêu tiền.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 7,
+          "question_text": "きのう( )少し寒かったですが、今日( )寒くないです。",
+          "opt_a": "は/は",
+          "opt_b": "に/に",
+          "opt_c": "も/も",
+          "opt_d": "を/を",
+          "correct_ans": "A",
+          "explanation": "Đối chiếu hai vế bằng 「は」.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 8,
+          "question_text": "南町は、海がきれい( )、静かです。",
+          "opt_a": "も",
+          "opt_b": "や",
+          "opt_c": "で",
+          "opt_d": "と",
+          "correct_ans": "C",
+          "explanation": "Nối tính từ な: きれいで、静かです.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 9,
+          "question_text": "前川「林さん、( )にあるカメラは林さんのですか。」\n林「いいえ。田中さんのですよ。」",
+          "opt_a": "そこ",
+          "opt_b": "どこ",
+          "opt_c": "その",
+          "opt_d": "どの",
+          "correct_ans": "A",
+          "explanation": "「そこ」= chỗ đó (gần người nghe) + にある.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 10,
+          "question_text": "A「先週はじめてスキーをしました。」\nB「そうですか。( )でしたか。」\nA「とても楽しかったです。」",
+          "opt_a": "いくつ",
+          "opt_b": "いかが",
+          "opt_c": "どなた",
+          "opt_d": "どちら",
+          "correct_ans": "B",
+          "explanation": "「いかがでしたか」= (cảm thấy) thế nào ạ?",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 11,
+          "question_text": "森「ケンさん、大学のじゅぎょうは始まりましたか。」\nケン「いいえ、( )です。来週始まります。」",
+          "opt_a": "よく",
+          "opt_b": "もう",
+          "opt_c": "ちょっと",
+          "opt_d": "まだ",
+          "correct_ans": "D",
+          "explanation": "「まだです」= vẫn chưa.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 12,
+          "question_text": "(びょういんで)\nいしゃ「今日から一週間薬を飲んで、来週の月曜日に( )来てください。」",
+          "opt_a": "たくさん",
+          "opt_b": "あまり",
+          "opt_c": "また",
+          "opt_d": "だんだん",
+          "correct_ans": "C",
+          "explanation": "「また来てください」= hãy quay lại lần nữa.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 13,
+          "question_text": "父は毎朝コーヒーを( )ながら新聞を読みます。",
+          "opt_a": "飲む",
+          "opt_b": "飲み",
+          "opt_c": "飲んで",
+          "opt_d": "飲んだ",
+          "correct_ans": "B",
+          "explanation": "「Vます形(bỏ ます)+ながら」.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 14,
+          "question_text": "私は小さいとき、なっとうが好き( )でした。",
+          "opt_a": "ない",
+          "opt_b": "じゃない",
+          "opt_c": "ありません",
+          "opt_d": "じゃありません",
+          "correct_ans": "D",
+          "explanation": "「好きじゃありませんでした」= trước đây không thích.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 15,
+          "question_text": "(ケーキ屋で)\n店の人「いらっしゃいませ。」\n山下「すみません、いちごのケーキを二つ( )。」\n店の人「はい。ありがとうございます。800円です。」",
+          "opt_a": "ありますか",
+          "opt_b": "どうぞ",
+          "opt_c": "ください",
+          "opt_d": "ほしいですか",
+          "correct_ans": "C",
+          "explanation": "Gọi món: 「Nをください」.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 16,
+          "question_text": "リー「日曜日に、私の家でアンさんとべんきょうをします。キムさんも( )。」\nキム「あ、行きたいです。」",
+          "opt_a": "来ませんか",
+          "opt_b": "来ていますか",
+          "opt_c": "来ませんでしたか",
+          "opt_d": "来ていましたか",
+          "correct_ans": "A",
+          "explanation": "「Vませんか」= mời rủ.",
+          "audio": "",
+          "image": ""
+        }
+      ]
+    },
+    {
+      "group_type": "reading",
+      "instruction": "★に入るものはどれですか。1・2・3・4からいちばんいいものを一つえらんでください。",
+      "passage_text": "",
+      "audio": "",
+      "image": "",
+      "points_per_q": 3.125,
+      "questions": [
+        {
+          "question_number": 17,
+          "question_text": "A「すみません、つぎの ___ ___ ★ ___ まがってください。」\nB「はい、わかりました。」",
+          "opt_a": "に",
+          "opt_b": "しんごう",
+          "opt_c": "右",
+          "opt_d": "を",
+          "correct_ans": "C",
+          "explanation": "Câu đúng: しんごう(B) を(D) 右(C) に(A) → ★ là 「右」.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 18,
+          "question_text": "私は日曜日に ___ ★ ___ ___ 出かけました。",
+          "opt_a": "兄",
+          "opt_b": "と",
+          "opt_c": "子ども",
+          "opt_d": "いっしょに",
+          "correct_ans": "B",
+          "explanation": "「兄と子どもといっしょに」: ★ là 「と」.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 19,
+          "question_text": "きのう買ったおかしは ___ ___ ★ ___ でした。",
+          "opt_a": "色",
+          "opt_b": "きれい",
+          "opt_c": "が",
+          "opt_d": "まるくて",
+          "correct_ans": "C",
+          "explanation": "Câu đúng: まるくて(D) 色(A) が(C) きれい(B) → ★ là 「が」.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 20,
+          "question_text": "駅の ___ ___ ★ ___ でざっしを買いました。",
+          "opt_a": "に",
+          "opt_b": "ある",
+          "opt_c": "近く",
+          "opt_d": "本屋",
+          "correct_ans": "B",
+          "explanation": "Câu đúng: 近く(C) に(A) ある(B) 本屋(D) → ★ là 「ある」.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 21,
+          "question_text": "先週 ___ ___ ★ ___ のこうちゃはとてもおいしかったです。",
+          "opt_a": "もらった",
+          "opt_b": "ともだち",
+          "opt_c": "外国",
+          "opt_d": "に",
+          "correct_ans": "D",
+          "explanation": "Câu đúng: ともだち(B) に(D) もらった(A) 外国(C) の… → ★ là 「に」.",
+          "audio": "",
+          "image": ""
+        }
+      ]
+    },
+    {
+      "group_type": "reading",
+      "instruction": "文章の意味を考えて、1・2・3・4からいちばんいいものを一つえらんでください。",
+      "passage_text": "(1) ニンさんの さくぶん\n私の好きな飲み物はくだもののジュースです。大好きなジュースはすいかジュースです。私の国ではいろいろな店にあります。(22)日本では売っている店を知りません。日本で好きなジュースはりんごジュースです。毎日飲みます。みなさんは何のジュースが好きですか。好きなジュースを(23)。\n\n(2) メイさんの さくぶん\n私はきっさてんで飲むコーヒーが大好きです。先週もきっさてんでおいしいコーヒーを飲みました。先週の土曜日はいい天気でした。昼に買い物をしてから、きっさてんに(24)。名前は「はな」です。「はな」(25)コーヒーは安かったです。私は２はい飲みました。来週も「はな」にコーヒーを(26)。",
+      "audio": "",
+      "image": "",
+      "points_per_q": 3.125,
+      "questions": [
+        {
+          "question_number": 22,
+          "question_text": "22",
+          "opt_a": "だから",
+          "opt_b": "でも",
+          "opt_c": "いつも",
+          "opt_d": "もっと",
+          "correct_ans": "B",
+          "explanation": "「でも」= nhưng (ở nước tôi có, nhưng ở Nhật không biết quán nào bán).",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 23,
+          "question_text": "23",
+          "opt_a": "教えてください",
+          "opt_b": "教えたいです",
+          "opt_c": "教えますよ",
+          "opt_d": "教えています",
+          "correct_ans": "A",
+          "explanation": "Hỏi người đọc và nhờ: 「教えてください」.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 24,
+          "question_text": "24",
+          "opt_a": "入るからです",
+          "opt_b": "入ったからです",
+          "opt_c": "入ります",
+          "opt_d": "入りました",
+          "correct_ans": "D",
+          "explanation": "Kể chuyện tuần trước → thì quá khứ: 入りました.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 25,
+          "question_text": "25",
+          "opt_a": "から",
+          "opt_b": "と",
+          "opt_c": "の",
+          "opt_d": "より",
+          "correct_ans": "C",
+          "explanation": "「はなのコーヒー」= cà phê của quán Hana.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 26,
+          "question_text": "26",
+          "opt_a": "飲んで行きます",
+          "opt_b": "飲んで来ます",
+          "opt_c": "飲みに行きます",
+          "opt_d": "飲みに来ます",
+          "correct_ans": "C",
+          "explanation": "「飲みに行きます」= đi uống (tuần sau).",
+          "audio": "",
+          "image": ""
+        }
+      ]
+    },
+    {
+      "group_type": "reading",
+      "instruction": "つぎの文を読んで、しつもんにこたえてください。こたえは1・2・3・4からいちばんいいものを一つえらんでください。",
+      "passage_text": "(1)\nわたしは毎朝ご飯となっとうか、パンとたまごを食べて、学校へ行きます。でも、けさはなにも食べませんでした。バナナを学校へ持っていきました。起きた時間がおそかったからです。",
+      "audio": "",
+      "image": "",
+      "points_per_q": 3.125,
+      "questions": [
+        {
+          "question_number": 27,
+          "question_text": "けさ「わたし」は学校へ行く前に、何を食べましたか。",
+          "opt_a": "ご飯となっとうを食べました。",
+          "opt_b": "パンとたまごを食べました。",
+          "opt_c": "なにも食べませんでした。",
+          "opt_d": "バナナを食べました。",
+          "correct_ans": "C",
+          "explanation": "Bài viết: 「けさはなにも食べませんでした」.",
+          "audio": "",
+          "image": ""
+        }
+      ]
+    },
+    {
+      "group_type": "reading",
+      "instruction": "つぎの文を読んで、しつもんにこたえてください。こたえは1・2・3・4からいちばんいいものを一つえらんでください。",
+      "passage_text": "(2) (大学で)\n学生がこの紙を見ました。\n「日本語１」と「日本語２」のクラスのみなさんへ\n今日出川先生はお昼までお休みです。午前の「日本語１」のクラスはありません。午後の「日本語２」のクラスはあります。\n・「日本語１」のしゅくだいは来週出してください。\n2016年12月2日 高見大学",
+      "audio": "",
+      "image": "",
+      "points_per_q": 3.125,
+      "questions": [
+        {
+          "question_number": 28,
+          "question_text": "大学は「日本語１」のクラスの学生に何が言いたいですか。",
+          "opt_a": "今日クラスはありません。しゅくだいは午後出してください。",
+          "opt_b": "今日クラスはありません。しゅくだいは来週出してください。",
+          "opt_c": "今日クラスがありますが、しゅくだいは来週出してください。",
+          "opt_d": "今日クラスがありますから、しゅくだいを出してください。",
+          "correct_ans": "B",
+          "explanation": "「日本語１」午前のクラスはなし、しゅくだいは来週.",
+          "audio": "",
+          "image": ""
+        }
+      ]
+    },
+    {
+      "group_type": "reading",
+      "instruction": "つぎの文を読んで、しつもんにこたえてください。こたえは1・2・3・4からいちばんいいものを一つえらんでください。",
+      "passage_text": "(3) (会社で)\nボゴさんの机の上に、このメモとにもつがあります。\nボゴさん\n10時ごろゆうびんきょくの人がこのにもつをとりに来ますから、にもつとお金をわたしてください。お金は中西さんが持っています。ゆうびんきょくの人が来る前にもらいに行ってください。\nよろしくおねがいします。\n多田 11月30日 9:30",
+      "audio": "",
+      "image": "",
+      "points_per_q": 3.125,
+      "questions": [
+        {
+          "question_number": 29,
+          "question_text": "このメモを読んで、ボゴさんははじめに何をしますか。",
+          "opt_a": "中西さんにお金をもらいます。",
+          "opt_b": "中西さんににもつとお金をわたします。",
+          "opt_c": "ゆうびんきょくの人ににもつをもらいます。",
+          "opt_d": "ゆうびんきょくの人ににもつとお金をわたします。",
+          "correct_ans": "A",
+          "explanation": "Trước khi người bưu điện đến phải đi lấy tiền từ 中西さん trước.",
+          "audio": "",
+          "image": ""
+        }
+      ]
+    },
+    {
+      "group_type": "reading",
+      "instruction": "つぎの文を読んで、しつもんにこたえてください。こたえは1・2・3・4からいちばんいいものを一つえらんでください。",
+      "passage_text": "まちがえました\nチン・シュン\nわたしはきのうの日曜日、友だちとサッカーをしました。朝からゆうがたまでしましたから、とてもつかれました。ゆうべはばんご飯を食べたあとで、すぐにねました。ですから、今日のかんじテストのべんきょうができませんでした。\n①けさは５時に起きました。シャワーをあびて、朝ご飯を食べました。それから、すぐかんじのテキストの41ページから60ページまでべんきょうしました。それから学校へ行きました。とてもいそがしい朝でした。\nしかし、きょうしつでかんじをべんきょうしている人はいませんでした。②まちがえました。テストは今日ではなくて、あしたでした。",
+      "audio": "",
+      "image": "",
+      "points_per_q": 3.125,
+      "questions": [
+        {
+          "question_number": 30,
+          "question_text": "どうして①けさは５時に起きましたか。",
+          "opt_a": "朝からゆうがたまでサッカーをしたかったから",
+          "opt_b": "かんじテストのべんきょうがしたかったから",
+          "opt_c": "シャワーをあびて、朝ご飯を食べたかったから",
+          "opt_d": "学校へ行って、べんきょうがしたかったから",
+          "correct_ans": "B",
+          "explanation": "Tối qua không học được bài kiểm tra Hán tự nên sáng dậy sớm để học.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 31,
+          "question_text": "チンさんは何を②まちがえましたか。",
+          "opt_a": "かんじのテキスト",
+          "opt_b": "かんじのテキストのページ",
+          "opt_c": "かんじのテストがある日",
+          "opt_d": "かんじのテストをするきょうしつ",
+          "correct_ans": "C",
+          "explanation": "Bài kiểm tra không phải hôm nay mà là ngày mai → nhầm ngày thi.",
+          "audio": "",
+          "image": ""
+        }
+      ]
+    },
+    {
+      "group_type": "reading",
+      "instruction": "右のページを見て、下のしつもんにこたえてください。",
+      "passage_text": "",
+      "audio": "",
+      "image": "",
+      "points_per_q": 3.125,
+      "questions": [
+        {
+          "question_number": 32,
+          "question_text": "パブロさんは高木大学に行きたいです。花田駅か糸川駅から乗ります。駅から大学までかかるお金は500円までで、時間はみじかいほうがいいです。パブロさんはどの行き方で行きますか。",
+          "opt_a": "1",
+          "opt_b": "2",
+          "opt_c": "3",
+          "opt_d": "4",
+          "correct_ans": "B",
+          "explanation": "Chọn cách đi có chi phí ≤ 500 yên và thời gian ngắn nhất theo bảng trong ảnh. (Đáp án tạm: thiếu đoạn văn/ảnh gốc, cần đối chiếu rồi sửa nếu sai.)",
+          "audio": "",
+          "image": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,472 @@
+{
+  "title": "Thi thử JLPT - N5 - Đề 1 - Reading",
+  "category": "JLPT",
+  "duration_minutes": 50,
+  "max_score": 100,
+  "groups": [
+    {
+      "group_type": "reading",
+      "instruction": "( )に何を入れますか。1・2・3・4からいちばんいいものを一つえらんでください。",
+      "passage_text": "",
+      "audio": "",
+      "image": "",
+      "points_per_q": 3.125,
+      "questions": [
+        {
+          "question_number": 1,
+          "question_text": "鈴木「銀行はこの近くにありますか。」\n小林「ええ。ほら、______にあります。」",
+          "opt_a": "あの",
+          "opt_b": "あれ",
+          "opt_c": "あのひと",
+          "opt_d": "あそこ",
+          "correct_ans": "D",
+          "explanation": "「あそこ」= chỗ kia (chỉ nơi chốn). あの phải đi kèm danh từ; あれ = cái kia; あのひと = người kia.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 2,
+          "question_text": "この服は紙______できている。",
+          "opt_a": "で",
+          "opt_b": "が",
+          "opt_c": "に",
+          "opt_d": "を",
+          "correct_ans": "A",
+          "explanation": "「N(chất liệu)でできている」= được làm bằng N.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 3,
+          "question_text": "鈴木「すみません。あのトマトをください。」\n店員「はい、______ですか。」",
+          "opt_a": "なんじ",
+          "opt_b": "いくつ",
+          "opt_c": "いくら",
+          "opt_d": "なんにん",
+          "correct_ans": "B",
+          "explanation": "Mua cà chua nên hỏi số lượng: 「いくつ」(mấy cái).",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 4,
+          "question_text": "新宿______渋谷まで150円です。",
+          "opt_a": "から",
+          "opt_b": "にも",
+          "opt_c": "で",
+          "opt_d": "へ",
+          "correct_ans": "A",
+          "explanation": "「AからBまで」= từ A đến B.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 5,
+          "question_text": "授業はできるだけ______ください。",
+          "opt_a": "遅刻しないで",
+          "opt_b": "遅刻ないで",
+          "opt_c": "遅刻しなくて",
+          "opt_d": "遅刻なくて",
+          "correct_ans": "A",
+          "explanation": "「Vないでください」= xin đừng V. 遅刻する → 遅刻しないで.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 6,
+          "question_text": "暖かいから ストーブ______。",
+          "opt_a": "が消えましょう",
+          "opt_b": "を消しましょう",
+          "opt_c": "を消えましょう",
+          "opt_d": "が消えましょう",
+          "correct_ans": "B",
+          "explanation": "Tha động từ 消す đi với を: 「ストーブを消しましょう」. 消える là tự động từ nên không đi với を.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 7,
+          "question_text": "A「日本へ ______ことがありますか。」\nB「いいえ、まだなんです。」",
+          "opt_a": "行く",
+          "opt_b": "行った",
+          "opt_c": "行くの",
+          "opt_d": "行きます",
+          "correct_ans": "B",
+          "explanation": "「Vたことがありますか」= đã từng V chưa.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 8,
+          "question_text": "パソコンの ______方を知りません。",
+          "opt_a": "使った",
+          "opt_b": "使って",
+          "opt_c": "使い",
+          "opt_d": "使う",
+          "correct_ans": "C",
+          "explanation": "「Vます形(bỏ ます)+方」= cách V. 使い方 = cách sử dụng.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 9,
+          "question_text": "子どものころ、野球を______、魚をとったりして、よく外で遊びました。",
+          "opt_a": "したり",
+          "opt_b": "しったり",
+          "opt_c": "して",
+          "opt_d": "しいて",
+          "correct_ans": "A",
+          "explanation": "「Vたり、Vたりする」= lúc thì V, lúc thì V.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 10,
+          "question_text": "A「あしたもこなければなりませんか。」\nB「いいえ、今日は仕事が全部できたから、あしたはこなくて______いいですよ。」",
+          "opt_a": "も",
+          "opt_b": "は",
+          "opt_c": "が",
+          "opt_d": "に",
+          "correct_ans": "A",
+          "explanation": "「Vなくてもいい」= không cần V cũng được.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 11,
+          "question_text": "このビデオ、あなたが______あとで、わたしにも貸してください。",
+          "opt_a": "見る",
+          "opt_b": "見た",
+          "opt_c": "見ます",
+          "opt_d": "見ている",
+          "correct_ans": "B",
+          "explanation": "「Vたあとで」= sau khi V.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 12,
+          "question_text": "A「体のぐあいはいかがですか。」\nB「ありがとう。おかげさまで ______なりました。」",
+          "opt_a": "いいに",
+          "opt_b": "よくに",
+          "opt_c": "よく",
+          "opt_d": "いい",
+          "correct_ans": "C",
+          "explanation": "Tính từ い: bỏ い + く + なる → よくなりました.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 13,
+          "question_text": "店の人に めがね売り場がどこ______、聞きました。",
+          "opt_a": "か",
+          "opt_b": "が",
+          "opt_c": "を",
+          "opt_d": "の",
+          "correct_ans": "A",
+          "explanation": "Câu hỏi lồng trong câu: 「どこか、聞きました」.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 14,
+          "question_text": "A「何か食べますか。」\nB「いえ、何も______です。」",
+          "opt_a": "食べたい",
+          "opt_b": "食べたくない",
+          "opt_c": "食べほしい",
+          "opt_d": "食べほしくない",
+          "correct_ans": "B",
+          "explanation": "「何も」đi với phủ định: 何も食べたくないです = chẳng muốn ăn gì.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 15,
+          "question_text": "朝会ったときに「おはようございます」______言います。",
+          "opt_a": "が",
+          "opt_b": "に",
+          "opt_c": "の",
+          "opt_d": "と",
+          "correct_ans": "D",
+          "explanation": "Trích dẫn lời nói: 「…」と言います.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 16,
+          "question_text": "A「今度のパーティーではみんなで歌を歌います。」\nB「何を______んですか。」",
+          "opt_a": "歌い",
+          "opt_b": "歌う",
+          "opt_c": "歌った",
+          "opt_d": "歌って",
+          "correct_ans": "B",
+          "explanation": "「Vる+んですか」: hỏi lý do/thông tin. 何を歌うんですか = hát bài gì vậy?",
+          "audio": "",
+          "image": ""
+        }
+      ]
+    },
+    {
+      "group_type": "reading",
+      "instruction": "★に入るものはどれですか。1・2・3・4からいちばんいいものを一つえらんでください。",
+      "passage_text": "",
+      "audio": "",
+      "image": "",
+      "points_per_q": 3.125,
+      "questions": [
+        {
+          "question_number": 17,
+          "question_text": "つかれているときは、____ ____ ★ ____ と思います。",
+          "opt_a": "しない",
+          "opt_b": "いい",
+          "opt_c": "ほうが",
+          "opt_d": "むりを",
+          "correct_ans": "C",
+          "explanation": "Câu đúng: むりを(D) しない(A) ほうが(C) いい(B) → ★ là 「ほうが」.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 18,
+          "question_text": "A「これから、田中さん ____ ____ ★ ____ 行きます。キムさんもいっしょにどうですか。」\nB「えっ、いいですか。お願いします。」",
+          "opt_a": "飲みに",
+          "opt_b": "お店へ",
+          "opt_c": "近くの",
+          "opt_d": "と",
+          "correct_ans": "B",
+          "explanation": "Câu đúng: 田中さんと(D) 近くの(C) お店へ(B) 飲みに(A) 行きます → ★ là 「お店へ」.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 19,
+          "question_text": "危ないですから、このボタンには ____ ____ ★ ____ 。",
+          "opt_a": "さわって",
+          "opt_b": "いけません",
+          "opt_c": "ぜったい",
+          "opt_d": "は",
+          "correct_ans": "D",
+          "explanation": "Câu đúng: ぜったい(C) さわって(A) は(D) いけません(B) → ★ là 「は」.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 20,
+          "question_text": "ここは ____ ____ ★ ____ できます。",
+          "opt_a": "入る",
+          "opt_b": "でも",
+          "opt_c": "だれ",
+          "opt_d": "ことが",
+          "correct_ans": "A",
+          "explanation": "Câu đúng: だれ(C) でも(B) 入る(A) ことが(D) できます → ★ là 「入る」.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 21,
+          "question_text": "A「土曜日に ____ ____ ★ ____ けど、きませんか。」\nB「いいですね。ぜひ行きます。」",
+          "opt_a": "バーベキューを",
+          "opt_b": "うちで",
+          "opt_c": "んだ",
+          "opt_d": "する",
+          "correct_ans": "D",
+          "explanation": "Câu đúng: うちで(B) バーベキューを(A) する(D) んだ(C) けど → ★ là 「する」.",
+          "audio": "",
+          "image": ""
+        }
+      ]
+    },
+    {
+      "group_type": "reading",
+      "instruction": "文章の意味を考えて、1・2・3・4からいちばんいいものを一つえらんでください。",
+      "passage_text": "",
+      "audio": "",
+      "image": "",
+      "points_per_q": 3.125,
+      "questions": [
+        {
+          "question_number": 22,
+          "question_text": "22",
+          "opt_a": "操作しています",
+          "opt_b": "作っています",
+          "opt_c": "運んでいます",
+          "opt_d": "運転しています",
+          "correct_ans": "D",
+          "explanation": "Điền theo nội dung đoạn văn. (Đáp án tạm: thiếu đoạn văn/ảnh gốc, cần đối chiếu rồi sửa nếu sai.)",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 23,
+          "question_text": "23",
+          "opt_a": "ときどき",
+          "opt_b": "いつも",
+          "opt_c": "だいたい",
+          "opt_d": "はじめて",
+          "correct_ans": "A",
+          "explanation": "Điền theo nội dung đoạn văn. (Đáp án tạm: thiếu đoạn văn/ảnh gốc, cần đối chiếu rồi sửa nếu sai.)",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 24,
+          "question_text": "24",
+          "opt_a": "いろいろに",
+          "opt_b": "いろいろな",
+          "opt_c": "いろいろで",
+          "opt_d": "いろいろく",
+          "correct_ans": "B",
+          "explanation": "Trước danh từ dùng 「いろいろな+N」.",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 25,
+          "question_text": "25",
+          "opt_a": "で",
+          "opt_b": "は",
+          "opt_c": "も",
+          "opt_d": "でも",
+          "correct_ans": "D",
+          "explanation": "Điền theo nội dung đoạn văn. (Đáp án tạm: thiếu đoạn văn/ảnh gốc, cần đối chiếu rồi sửa nếu sai.)",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 26,
+          "question_text": "26",
+          "opt_a": "が",
+          "opt_b": "けど",
+          "opt_c": "から",
+          "opt_d": "し",
+          "correct_ans": "B",
+          "explanation": "Điền theo nội dung đoạn văn. (Đáp án tạm: thiếu đoạn văn/ảnh gốc, cần đối chiếu rồi sửa nếu sai.)",
+          "audio": "",
+          "image": ""
+        }
+      ]
+    },
+    {
+      "group_type": "reading",
+      "instruction": "つぎの文を読んで、しつもんにこたえてください。こたえは1・2・3・4からいちばんいいものを一つえらんでください。",
+      "passage_text": "",
+      "audio": "",
+      "image": "",
+      "points_per_q": 3.125,
+      "questions": [
+        {
+          "question_number": 27,
+          "question_text": "びんのふたはどうだしますか。",
+          "opt_a": "かんといっしょにだします。",
+          "opt_b": "きれいにあらってからだします。",
+          "opt_c": "びんといっしょにだします。",
+          "opt_d": "まいしゅうのすいようびにだします。",
+          "correct_ans": "A",
+          "explanation": "Đối chiếu với bảng hướng dẫn đổ rác trong ảnh. (Đáp án tạm: thiếu đoạn văn/ảnh gốc, cần đối chiếu rồi sửa nếu sai.)",
+          "audio": "",
+          "image": ""
+        }
+      ]
+    },
+    {
+      "group_type": "reading",
+      "instruction": "つぎの文を読んで、しつもんにこたえてください。こたえは1・2・3・4からいちばんいいものを一つえらんでください。",
+      "passage_text": "",
+      "audio": "",
+      "image": "",
+      "points_per_q": 3.125,
+      "questions": [
+        {
+          "question_number": 28,
+          "question_text": "おにぎりの作り方についてどれが正しくないですか。",
+          "opt_a": "まず、炊き上がったごはんを茶わんの中に入れます。",
+          "opt_b": "にぎるまえに、タラコや梅干しなどを入れます。",
+          "opt_c": "ごはんがつめたくなってから、にぎります。",
+          "opt_d": "しおをつけて、にぎってから、ノリをまきます。",
+          "correct_ans": "C",
+          "explanation": "Cơm nên nắm khi còn ấm, nên ý \"để nguội rồi mới nắm\" là không đúng. (Đáp án tạm: thiếu đoạn văn/ảnh gốc, cần đối chiếu rồi sửa nếu sai.)",
+          "audio": "",
+          "image": ""
+        }
+      ]
+    },
+    {
+      "group_type": "reading",
+      "instruction": "つぎの文を読んで、しつもんにこたえてください。こたえは1・2・3・4からいちばんいいものを一つえらんでください。",
+      "passage_text": "",
+      "audio": "",
+      "image": "",
+      "points_per_q": 3.125,
+      "questions": [
+        {
+          "question_number": 29,
+          "question_text": "大濠公園はどうしてあまり静かではなかったんですか。",
+          "opt_a": "国際センターの大石先生といっしょに行きましたから",
+          "opt_b": "今日はとてもいい天気で、暖かかったですから",
+          "opt_c": "桜があまりきれいではありませんでしたから",
+          "opt_d": "たくさんの人が花見をしていましたから",
+          "correct_ans": "D",
+          "explanation": "Công viên ồn vì có nhiều người ngắm hoa. (Đáp án tạm: thiếu đoạn văn/ảnh gốc, cần đối chiếu rồi sửa nếu sai.)",
+          "audio": "",
+          "image": ""
+        }
+      ]
+    },
+    {
+      "group_type": "reading",
+      "instruction": "つぎの文を読んで、しつもんにこたえてください。こたえは1・2・3・4からいちばんいいものを一つえらんでください。",
+      "passage_text": "",
+      "audio": "",
+      "image": "",
+      "points_per_q": 3.125,
+      "questions": [
+        {
+          "question_number": 30,
+          "question_text": "馬さんはどこでてがみを書いたんですか。",
+          "opt_a": "新幹線で",
+          "opt_b": "京都で",
+          "opt_c": "奈良で",
+          "opt_d": "東大寺で",
+          "correct_ans": "A",
+          "explanation": "Đối chiếu với lá thư trong ảnh. (Đáp án tạm: thiếu đoạn văn/ảnh gốc, cần đối chiếu rồi sửa nếu sai.)",
+          "audio": "",
+          "image": ""
+        },
+        {
+          "question_number": 31,
+          "question_text": "馬さんはおととい どこへいきましたか。",
+          "opt_a": "東大寺",
+          "opt_b": "奈良公園",
+          "opt_c": "金閣寺、八坂神社",
+          "opt_d": "金閣寺、八坂神社、東大寺",
+          "correct_ans": "C",
+          "explanation": "Đối chiếu với lá thư trong ảnh. (Đáp án tạm: thiếu đoạn văn/ảnh gốc, cần đối chiếu rồi sửa nếu sai.)",
+          "audio": "",
+          "image": ""
+        }
+      ]
+    },
+    {
+      "group_type": "reading",
+      "instruction": "つぎの文を読んで日本文化体験のスケジュールを見てしつもんにこたえてください。こたえは1・2・3・4からいちばんいいものを一つえらんでください。",
+      "passage_text": "",
+      "audio": "",
+      "image": "",
+      "points_per_q": 3.125,
+      "questions": [
+        {
+          "question_number": 32,
+          "question_text": "ヤンさんはどの体験に参加できますか。",
+          "opt_a": "お手玉作り",
+          "opt_b": "染 色",
+          "opt_c": "華道",
+          "opt_d": "着付け",
+          "correct_ans": "B",
+          "explanation": "Đối chiếu với lịch trải nghiệm trong ảnh. (Đáp án tạm: thiếu đoạn văn/ảnh gốc, cần đối chiếu rồi sửa nếu sai.)",
+          "audio": "",
+          "image": ""
+        }
+      ]
+    }
+  ]
+}
