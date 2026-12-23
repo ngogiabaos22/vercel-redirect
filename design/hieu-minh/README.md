@@ -22,6 +22,12 @@ Dữ liệu là mẫu và chỉ lưu trong trình duyệt. Chưa có máy chủ,
 Danh sách mẫu là `QUESTS` trong `data.js`. Luồng nằm trong `app.js`, mục "nhiệm vụ lấy mã": `startQuest`, `qOpen`, `finishQuest`.
 Bản thật phải để máy chủ cấp nhiệm vụ, kiểm mã và cộng 500 credit; trình duyệt chỉ hiển thị.
 
+## Đổi quà phía người dùng
+
+- Trang Đổi quà có khối giới hạn, số credit đang giữ. Yêu cầu của tôi có thanh tiến trình từng đơn.
+- Chuông thông báo đọc `S.noti`; `tell()` trong `admin.js` ghi vào đó mỗi khi đơn đổi trạng thái.
+- Không có trang lịch sử và ô tìm kiếm ở Khám phá. Bài chờ mở kết quả nằm ở Tổng quan.
+
 ## Trang quản trị
 
 `admin.js`, mở bằng `#quan-tri`. Gồm: tổng quan, đổi quà, kho mã thẻ, kho quà, sổ credit, người dùng, cấu hình, nhật ký.
