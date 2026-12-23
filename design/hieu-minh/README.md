@@ -24,7 +24,12 @@ Bản thật phải để máy chủ cấp nhiệm vụ, kiểm mã và cộng 5
 
 ## Trang quản trị
 
-`admin.js`, mở bằng `#quan-tri`. Gồm: tổng quan, duyệt đổi quà, nhiệm vụ, người dùng, kho quà, nhật ký.
-Đề thi do plugin riêng quản lý nên không có ở đây.
-Dữ liệu mẫu lưu riêng trên trình duyệt (`hieu-minh-qt-1`), `sync()` đẩy nhiệm vụ và kho quà sang trang người dùng.
-Bản thật: chặn theo vai trò ở máy chủ, mã thẻ và credit chỉ do máy chủ cấp, mọi thao tác ghi nhật ký kèm tên người làm.
+`admin.js`, mở bằng `#quan-tri`. Gồm: tổng quan, đổi quà, kho mã thẻ, kho quà, sổ credit, người dùng, cấu hình, nhật ký.
+Đề thi và nhiệm vụ do hệ thống khác quản lý nên không có ở đây.
+
+- `plan()` xếp mỗi đơn vào một luồng: tự duyệt, duyệt tay hoặc tạm giữ, kèm lý do.
+- `tick()` chạy mỗi giây: tự gửi mã khi hết giờ chờ, tự dừng khi nhiều thẻ lỗi, tự huỷ đơn quá hạn bổ sung.
+- Credit: giữ khi gửi đơn, trừ hẳn khi duyệt, hoàn khi từ chối hoặc huỷ. Trang Sổ credit tự đối soát.
+- Dữ liệu mẫu nằm ở `hieu-minh-qt-2` trong trình duyệt.
+
+Bản thật: chạy `plan()` và cấp mã trong cùng một giao dịch ở máy chủ, mã hoá mã thẻ khi lưu, kiểm quyền từng thao tác, để tự duyệt ở trạng thái tắt trong vài tuần đầu.
