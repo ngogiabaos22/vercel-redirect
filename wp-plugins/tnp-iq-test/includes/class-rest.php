@@ -39,8 +39,55 @@ class TNP_IQ_Rest {
 				'task_code' => array( 'type' => 'string', 'maxLength' => 64 ), // mã nhiệm vụ (bài có yêu cầu nhiệm vụ)
 				'no_task'   => array( 'type' => 'boolean', 'default' => false ), // Traffic Hila báo hết nhiệm vụ cho người này
 				'page'      => array( 'type' => 'string', 'maxLength' => 2000 ), // trang người dùng đang làm bài
+				'qtimes'    => array( 'type' => 'object' ), // số giây xem từng câu (chỉ để thống kê)
 			),
 		) );
+		// Mốc làm bài cho phễu hoàn thành trong trang Kết quả: trả lời câu 1, được nửa bài, bấm nộp.
+		register_rest_route( self::NS, '/event', array(
+			'methods'             => 'POST',
+			'callback'            => array( __CLASS__, 'event' ),
+			'permission_callback' => '__return_true',
+			'args'                => array(
+				'token' => array( 'type' => 'string', 'required' => true ),
+				'stage' => array( 'type' => 'string', 'required' => true, 'enum' => array( 'q1', 'half', 'submit' ) ),
+			),
+		) );
+	}
+
+	/** Ghi một mốc làm bài (mỗi lượt làm, mỗi mốc chỉ tính một lần). */
+	public static function event( WP_REST_Request $req ) {
+		$data = self::verify( $req['token'] );
+		if ( ! $data || time() - (int) $data['t'] > 6 * HOUR_IN_SECONDS ) {
+			return new WP_Error( 'tnp_iq_token', 'Lượt làm bài không hợp lệ.', array( 'status' => 400 ) );
+		}
+		$stage = (string) $req['stage'];
+		$once  = 'tnp_iq_ev_' . md5( $req['token'] . $stage . self::ip_hash() );
+		if ( ! get_transient( $once ) ) {
+			set_transient( $once, 1, 6 * HOUR_IN_SECONDS );
+			TNP_IQ_Results::bump( sanitize_title( (string) ( $data['k'] ?? '' ) ), $stage );
+		}
+		return rest_ensure_response( array( 'ok' => true ) );
+	}
+
+	/** Thông tin thêm lưu cùng kết quả để phân tích: thiết bị, trang làm bài, cách mở kết quả, giây từng câu. */
+	private static function meta( $test, WP_REST_Request $req, array $ids ) {
+		$via = '';
+		if ( TNP_IQ_Tests::task_of( $test ) ) {
+			$via = '' === (string) $req['task_code'] && $req['no_task'] ? 'notask' : 'task';
+		}
+		$times = array();
+		foreach ( (array) $req['qtimes'] as $id => $sec ) {
+			if ( in_array( (int) $id, array_map( 'intval', $ids ), true ) && is_numeric( $sec ) ) {
+				$times[ (int) $id ] = round( min( 3600, max( 0, (float) $sec ) ), 1 );
+			}
+		}
+		$path = wp_parse_url( esc_url_raw( (string) $req['page'] ), PHP_URL_PATH );
+		return array(
+			'device'     => wp_is_mobile() ? 'mobile' : 'desktop',
+			'page'       => substr( (string) $path, 0, 190 ),
+			'unlock_via' => $via,
+			'qtimes'     => $times,
+		);
 	}
 
 	/* ---------- Mã lượt làm (chống sửa danh sách câu / thời gian) ---------- */
@@ -243,7 +290,7 @@ class TNP_IQ_Rest {
 		$elapsed = min( $server, max( $elapsed, min( $server, $n * 3 ) ) );
 
 		if ( 'iq' !== $kind ) {
-			return self::submit_trait( $kind, $data, $answers, $test, $elapsed, $ip_hash, $rate, $used );
+			return self::submit_trait( $kind, $data, $answers, $test, $elapsed, $ip_hash, $rate, $used, self::meta( $test, $req, $data['ids'] ) );
 		}
 
 		$items  = array();
@@ -282,7 +329,7 @@ class TNP_IQ_Rest {
 			'categories' => $cats,
 			'answers'    => $stored,
 			'ip_hash'    => $ip_hash,
-		) );
+		) + self::meta( $test, $req, $data['ids'] ) );
 		set_transient( $rate, $used + 1, HOUR_IN_SECONDS );
 		TNP_IQ_Results::bump( $test, 'results' );
 
@@ -308,10 +355,12 @@ class TNP_IQ_Rest {
 	}
 
 	/** Chấm EQ / DISC / MBTI / Holland theo nhóm và điểm của đáp án đã chọn. */
-	private static function submit_trait( $kind, $data, $answers, $test, $elapsed, $ip_hash, $rate, $used ) {
+	private static function submit_trait( $kind, $data, $answers, $test, $elapsed, $ip_hash, $rate, $used, $meta = array() ) {
 		$picked = array();
 		$stored = array();
 		$multi  = TNP_IQ_Tests::multi_of( $test );
+		$lvl    = 0;
+		$mid    = false;
 		foreach ( $data['ids'] as $id ) {
 			$id   = (int) $id;
 			$q    = TNP_IQ_Questions::get( $id );
@@ -322,14 +371,17 @@ class TNP_IQ_Rest {
 				} ) ) );
 			} else {
 				$raw  = is_array( $raw ) ? (string) reset( $raw ) : (string) $raw;
-				$your = isset( $q['options'][ $raw ] ) ? $raw : '';
+				// MBTI thang 5 mức: "A:2" rất giống, "A:1" hơi giống, "=" phân vân (đã trả lời, không cộng điểm).
+				$lvl = 'mbti' === $kind && preg_match( '/^(.+):([12])$/', $raw, $m ) && isset( $q['options'][ $m[1] ] ) ? (int) $m[2] : 0;
+				$mid = 'mbti' === $kind && '=' === $raw;
+				$your = $lvl ? $m[1] : ( isset( $q['options'][ $raw ] ) ? $raw : '' );
 			}
 			$opts = array();
 			foreach ( $q['options'] as $k => $o ) {
 				$opts[ $k ] = array( 'dim' => $o['dim'], 'pts' => (float) $o['pts'] );
 			}
-			$picked[]      = array( 'options' => $opts, 'chosen' => $your );
-			$stored[ $id ] = is_array( $your ) ? implode( ',', $your ) : $your;
+			$picked[]      = array( 'options' => $opts, 'chosen' => $your, 'weight' => ! $multi && $lvl ? $lvl : 1 );
+			$stored[ $id ] = is_array( $your ) ? implode( ',', $your ) : ( ! $multi && ( $lvl || $mid ) ? $raw : $your );
 		}
 		$result = TNP_IQ_Tests::score( $kind, $picked );
 		$answered = count( array_filter( $stored ) );
@@ -347,7 +399,7 @@ class TNP_IQ_Rest {
 			'categories' => isset( $result['bars'] ) ? wp_list_pluck( $result['bars'], 'pct', 'key' ) : ( isset( $result['axes'] ) ? wp_list_pluck( wp_list_pluck( $result['axes'], 'left' ), 'pct', 'key' ) : array() ),
 			'answers'    => $stored,
 			'ip_hash'    => $ip_hash,
-		) );
+		) + $meta );
 		set_transient( $rate, $used + 1, HOUR_IN_SECONDS );
 		TNP_IQ_Results::bump( $test, 'results' );
 

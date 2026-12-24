@@ -1,7 +1,7 @@
 === TNP Trắc nghiệm (IQ, EQ, AQ, DISC, MBTI, Holland) ===
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 2.9.1
+Stable tag: 3.0.0
 
 Tạo bài test IQ, EQ, DISC, MBTI, Holland cho WordPress: quản trị câu hỏi, chấm điểm trên máy chủ, trang kết quả chi tiết cho từng loại, lưu và thống kê kết quả.
 
@@ -118,11 +118,24 @@ Câu thiếu dữ liệu (thiếu đáp án đúng với IQ, đáp án chưa ch�
 
 Mẹo ảnh: ảnh đáp án nên vuông, nền trong suốt (PNG/WebP), hình nằm giữa và cùng kích thước. Câu tạo bằng kiểu "Lưới hình" ở bản cũ vẫn hiển thị bình thường.
 
-== Thống kê ==
-Trắc nghiệm → Thống kê: theo từng bài test (Tên bài test | Loại | Lượt xem đề | Lượt xem kết quả | Tỉ lệ hoàn thành | IQ TB hoặc kết quả phổ biến nhất | Shortcode), lọc Hôm nay / 7 ngày / 30 ngày / Tất cả, kèm bảng theo ngày.
-* Lượt xem đề: mỗi lần đề được tải (bài test hiện thẳng câu 1, không có màn hình giới thiệu: mở trang có shortcode hoặc bấm nút mở bài test là tính một lượt).
-* Lượt xem kết quả: mỗi lần làm xong và xem kết quả.
-Trắc nghiệm → Kết quả: danh sách từng lượt làm (IQ hoặc mã kết quả như INTJ, DI, RIA, EQ 80), thống kê IQ theo nhóm tuổi, xuất CSV.
+== Giao diện làm bài MBTI ==
+Chỉ áp dụng cho bài loại MBTI ở cách trình bày "Từng câu", không bật "Chọn nhiều". Các bài IQ, EQ, AQ, DISC, Holland giữ nguyên giao diện cũ.
+* Câu có 2 đáp án: hai thẻ A (tím) và B (cam) đặt cạnh nhau, bên dưới là thang 5 mức: Rất giống A, Hơi giống A, Phân vân, Hơi giống B, Rất giống B.
+  - Chấm điểm: "Rất giống" tính gấp đôi điểm của đáp án, "Hơi giống" tính một lần, "Phân vân" không cộng cho bên nào nhưng vẫn tính là đã trả lời.
+* Câu có từ 3 đáp án trở lên: đáp án là các thẻ lớn, chọn một.
+* Chọn xong tự sang câu tiếp theo; vẫn có nút Câu trước / Câu tiếp để quay lại sửa. Ô số câu gập lại dưới nút "Danh sách n câu".
+* Trên máy tính: phím 1–5 chọn mức (hoặc A, B… với câu nhiều đáp án), mũi tên trái/phải để chuyển câu.
+* Tab Phân tích câu hỏi hiện thêm tỉ lệ "Phân vân" (dấu ?) cho từng câu.
+
+== Kết quả và thống kê ==
+Trắc nghiệm → Kết quả (trang "Thống kê" cũ đã gộp vào đây). Bộ lọc chung cho mọi tab: bài test, thiết bị, khoảng ngày (Hôm nay, Hôm qua, 7 ngày, 30 ngày, Tất cả, Tháng này hoặc chọn Từ ngày / Đến ngày theo lịch), so sánh với kỳ trước cùng số ngày, và cách xử lý lượt làm quá nhanh (dưới 2 giây mỗi câu: ẩn khỏi số liệu, tính cả, hoặc chỉ xem những lượt này).
+* Tổng quan: lượt xem đề, lượt xem kết quả, thời gian làm trung bình và trung vị, giây mỗi câu, số lượt làm quá nhanh, số lượt mở kết quả bằng nhiệm vụ / hết nhiệm vụ; phễu hoàn thành (xem đề → trả lời câu 1 → nửa bài → bấm nộp → mở kết quả); phân bố thời gian làm bài; bảng theo từng bài test; giờ làm bài trong ngày; thiết bị và trang mở bài; bảng theo ngày. Cảnh báo khi một bài bật nhiệm vụ có từ 5 lượt bấm nộp từ hôm qua mà chưa lượt nào mở được kết quả bằng mã nhiệm vụ.
+* Lượt làm: danh sách từng lượt (lọc theo cách mở kết quả, tìm theo kết quả như INFP hoặc 104), bấm một lượt để xem chi tiết: thời gian từng câu, điểm theo nhóm, thiết bị, trang mở bài, nút xoá lượt. Cuối trang: xoá mọi kết quả của bài đang lọc (hoặc toàn bộ khi chọn Tất cả bài test).
+* Phân bố kết quả: MBTI (16 nhóm, 4 nhóm tính cách lớn, 4 cặp xu hướng), IQ (so với phân bố chuẩn), Holland (điểm trung bình từng nhóm, mã 3 chữ hay gặp), DISC (nhóm nổi trội), EQ / AQ (mức điểm, điểm trung bình từng nhóm).
+* Phân tích câu hỏi (chọn một bài test): mỗi câu có số lượt, tỉ lệ chọn từng đáp án, tỉ lệ đúng (IQ), thời gian trung bình, tỉ lệ bỏ trống; đánh dấu câu rất ít người đúng hoặc câu gần như ai cũng chọn cùng một đáp án.
+* Chuẩn IQ theo tuổi: so chuẩn đang dùng với dữ liệu thực tế.
+* Xuất Excel: tệp .xlsx đúng theo bộ lọc đang chọn, gồm trang "Lượt làm" (mỗi lượt một dòng) và "Tổng hợp" (theo bài test). Máy chủ thiếu tiện ích ZipArchive thì xuất CSV.
+Thời gian từng câu, các mốc phễu, thiết bị, trang mở bài và cách mở kết quả chỉ được ghi từ bản 3.0.0; các lượt làm trước đó vẫn hiện bình thường nhưng để trống những mục này.
 
 == Trang kết quả IQ ==
 Hiển thị: điểm IQ, xếp loại, phần trăm người cùng độ tuổi có điểm thấp hơn, vị trí trên đường cong phân phối chuẩn, ý nghĩa kết quả (đặc điểm + gợi ý phát triển), phân tích theo nhóm năng lực (điểm mạnh nhất, nên luyện thêm) và thang xếp loại. Không hiện số câu đúng, thời gian, tuổi hay đáp án.

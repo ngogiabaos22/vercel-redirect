@@ -33,7 +33,7 @@
 	Quiz.prototype.html = function (h) {
 		this.root.innerHTML = h;
 		var sc = this.scroller();
-		if (sc) { sc.scrollTop = 0; return; }
+		if (sc) { sc.classList.toggle('tnp-has-big', h.indexOf('tnp-big') !== -1); sc.scrollTop = 0; return; }
 		var top = this.root.getBoundingClientRect().top;
 		if (top < 0) { window.scrollBy(0, top - 90); }
 	};
@@ -54,7 +54,8 @@
 					kind: d.kind || 'iq', needsAge: d.needsAge !== false, showTimer: d.showTimer !== false,
 					task: d.task || null, unlocked: false,
 					layout: d.layout === 'list' ? 'list' : 'step', multi: !!d.multi, flags: {},
-					answers: {}, index: 0, startedAt: Date.now(), finishedAt: null, stage: 'quiz'
+					answers: {}, index: 0, startedAt: Date.now(), finishedAt: null, stage: 'quiz',
+					qt: {}, qEnter: Date.now(), ev: {}, dotsOpen: false
 				};
 				self.preload();
 				self.continue();
@@ -183,6 +184,7 @@
 
 	Quiz.prototype.renderQuestion = function () {
 		if (this.st.layout === 'list') { this.renderList(); return; }
+		if (this.st.kind === 'mbti' && !this.st.multi) { if (q2(this.st)) { this.renderScale(); } else { this.renderBig(); } return; }
 		var self = this, st = this.st, q = st.questions[st.index], n = st.questions.length;
 
 		var dots = '<div class="tnp-dots" aria-label="Chuyển câu">';
@@ -213,6 +215,7 @@
 		this.root.querySelectorAll('.tnp-opt').forEach(function (b) {
 			b.onclick = function () {
 				var single = pick(st, q, b.getAttribute('data-key'));
+				self.track();
 				if (!single) { // chọn nhiều: chỉ đổi trạng thái, không tự chuyển câu
 					syncOpts(self.root, st, q);
 					self.root.querySelector('.tnp-dot.is-current').classList.toggle('is-done', isAnswered(st, q));
@@ -233,6 +236,223 @@
 		on('finish', function () { self.confirmFinish(); });
 		this.tick();
 		this.fit(true);
+	};
+
+	/* ---------- Số liệu cho trang Kết quả (admin): thời gian từng câu, các mốc làm bài ---------- */
+	// Cộng thời gian đang xem câu hiện tại (chỉ chế độ từng câu; dải câu không đo được từng câu).
+	Quiz.prototype.lap = function () {
+		var st = this.st, now = Date.now();
+		if (!st || st.layout === 'list') { return; }
+		var q = st.questions[st.index];
+		if (q) { st.qt[q.id] = Math.round(((st.qt[q.id] || 0) + (now - st.qEnter) / 1000) * 10) / 10; }
+		st.qEnter = now;
+	};
+	// Mốc: trả lời câu đầu tiên (q1), được nửa bài (half), bấm nộp (submit). Mỗi mốc gửi một lần.
+	Quiz.prototype.event = function (stage) {
+		var st = this.st;
+		if (!st || st.ev[stage]) { return; }
+		st.ev[stage] = 1;
+		try {
+			fetch(this.cfg.api + '/event', {
+				method: 'POST', credentials: 'same-origin', keepalive: true,
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ token: st.token, stage: stage })
+			}).catch(function () {});
+		} catch (e) { /* bỏ qua */ }
+	};
+	Quiz.prototype.track = function () {
+		var st = this.st, done = answeredCount(st);
+		if (done >= 1) { this.event('q1'); }
+		if (done >= Math.ceil(st.questions.length / 2)) { this.event('half'); }
+	};
+
+	/* ---------- Giao diện MBTI: lấp đầy khung, câu hỏi ở giữa, đáp án thẻ lớn, nút dính đáy ---------- */
+	Quiz.prototype.renderBig = function () {
+		var self = this, st = this.st, q = st.questions[st.index], n = st.questions.length, last = st.index === n - 1;
+		var opts = '<div class="tnp-bopts" role="radiogroup" aria-label="Chọn đáp án">';
+		q.options.forEach(function (o, i) {
+			var sel = isPicked(st, q, o.key), label = 'ABCDEFGH'.charAt(i);
+			opts += '<button type="button" class="tnp-bopt' + (sel ? ' is-selected' : '') + '" data-key="' + esc(o.key) + '" role="radio" aria-checked="' + sel + '">' +
+				'<span class="tnp-bradio" aria-hidden="true"></span>' +
+				(o.img ? '<span class="tnp-opt-img"><img src="' + esc(o.img) + '" alt=""></span>' : '') +
+				'<span class="tnp-btext">' + esc(o.text || '') + '</span>' +
+				'<span class="tnp-bkey">' + label + '</span>' +
+			'</button>';
+		});
+		opts += '</div>';
+		var dots = '';
+		st.questions.forEach(function (qq, i) {
+			dots += '<button type="button" class="tnp-dot' + (i === st.index ? ' is-current' : '') + (isAnswered(st, qq) ? ' is-done' : '') + '" data-go="' + i + '" aria-label="Câu ' + (i + 1) + '">' + (i + 1) + '</button>';
+		});
+		var keys = q.options.length > 1 ? 'A / ' + 'ABCDEFGH'.charAt(q.options.length - 1) : 'A';
+		this.html(
+			'<div class="tnp-card tnp-quiz tnp-big">' +
+				'<div class="tnp-btop"><span class="tnp-count">Câu <b>' + (st.index + 1) + '</b> / ' + n + '</span>' +
+					'<span class="tnp-bdone">Đã trả lời <b>' + answeredCount(st) + '</b></span>' +
+					(st.showTimer ? '<span class="tnp-timer" title="Thời gian đã làm"></span>' : '') + '</div>' +
+				'<div class="tnp-bar"><span style="width:' + Math.round(answeredCount(st) / n * 100) + '%"></span></div>' +
+				'<div class="tnp-bmain">' +
+					'<span class="tnp-bhint">Chọn điều gần với bạn nhất</span>' +
+					'<h3 class="tnp-btitle">' + esc(q.prompt) + '</h3>' +
+					bodyHtml(q) + opts +
+					'<p class="tnp-bauto">Chọn xong tự sang câu tiếp theo.<span class="tnp-bkbd"> Phím ' + keys + ' để chọn, ← → để chuyển câu.</span></p>' +
+				'</div>' +
+				'<div class="tnp-bdots"' + (st.dotsOpen ? '' : ' hidden') + '><div class="tnp-dots">' + dots + '</div></div>' +
+				'<div class="tnp-nav tnp-bnav">' +
+					'<button type="button" class="tnp-btn tnp-btn-ghost" data-act="prev"' + (st.index === 0 ? ' disabled' : '') + '>← Câu trước</button>' +
+					'<button type="button" class="tnp-blist" data-act="list" aria-expanded="' + st.dotsOpen + '">Danh sách ' + n + ' câu</button>' +
+					(last ? '<button type="button" class="tnp-btn" data-act="finish">Nộp bài</button>'
+						: '<button type="button" class="tnp-btn" data-act="next">Câu tiếp →</button>') +
+				'</div>' +
+			'</div>'
+		);
+		this.root.querySelectorAll('.tnp-bopt').forEach(function (b) {
+			b.onclick = function () { self.pickBig(b.getAttribute('data-key')); };
+		});
+		this.root.querySelectorAll('[data-go]').forEach(function (b) {
+			b.onclick = function () { self.go(+b.getAttribute('data-go')); };
+		});
+		var on = function (act, fn) { var b = self.root.querySelector('[data-act="' + act + '"]'); if (b) { b.onclick = fn; } };
+		on('prev', function () { self.go(st.index - 1); });
+		on('next', function () { self.go(st.index + 1); });
+		on('finish', function () { self.confirmFinish(); });
+		on('list', function () {
+			st.dotsOpen = !st.dotsOpen;
+			var p = self.root.querySelector('.tnp-bdots');
+			p.hidden = !st.dotsOpen;
+			this.setAttribute('aria-expanded', st.dotsOpen);
+			var cur = p.querySelector('.tnp-dot.is-current');
+			if (st.dotsOpen && cur && cur.scrollIntoView) { cur.scrollIntoView({ block: 'nearest' }); }
+		});
+		this.bindKeys();
+		this.tick();
+	};
+
+	Quiz.prototype.pickBig = function (key) {
+		var self = this, st = this.st, q = st.questions[st.index], last = st.index === st.questions.length - 1;
+		pick(st, q, key);
+		this.track();
+		this.root.querySelectorAll('.tnp-bopt').forEach(function (x) {
+			var on = x.getAttribute('data-key') === key;
+			x.classList.toggle('is-selected', on);
+			x.setAttribute('aria-checked', on);
+		});
+		if (!last) { setTimeout(function () { if (self.st === st && st.stage === 'quiz' && st.questions[st.index] === q) { self.go(st.index + 1); } }, 350); }
+		else { this.renderQuestion(); }
+	};
+
+	/* ---------- MBTI, câu 2 đáp án: thang 5 mức (đề xuất C) ----------
+	 * Giá trị gửi lên: "A:2" rất giống A, "A:1" hơi giống A, "=" phân vân, "B:1", "B:2".
+	 * Máy chủ nhân điểm đáp án với mức (2 hoặc 1); phân vân không cộng cho bên nào. */
+	function q2(st) { var q = st.questions[st.index]; return q && q.options.length === 2; }
+	var SCALE = [
+		{ cls: 'a2', label: 'Rất giống A', v: function (q) { return q.options[0].key + ':2'; } },
+		{ cls: 'a1', label: 'Hơi giống A', v: function (q) { return q.options[0].key + ':1'; } },
+		{ cls: 'mid', label: 'Phân vân', v: function () { return '='; } },
+		{ cls: 'b1', label: 'Hơi giống B', v: function (q) { return q.options[1].key + ':1'; } },
+		{ cls: 'b2', label: 'Rất giống B', v: function (q) { return q.options[1].key + ':2'; } }
+	];
+
+	Quiz.prototype.renderScale = function () {
+		var self = this, st = this.st, q = st.questions[st.index], n = st.questions.length, last = st.index === n - 1;
+		var cur = picked(st, q);
+		var side = function (o, l, cls) {
+			return '<div class="tnp-sside ' + cls + '">' +
+				(o.img ? '<span class="tnp-opt-img"><img src="' + esc(o.img) + '" alt=""></span>' : '') +
+				'<span><b>' + l + '</b> · ' + esc(o.text || '') + '</span></div>';
+		};
+		var dots = '';
+		st.questions.forEach(function (qq, i) {
+			dots += '<button type="button" class="tnp-dot' + (i === st.index ? ' is-current' : '') + (isAnswered(st, qq) ? ' is-done' : '') + '" data-go="' + i + '" aria-label="Câu ' + (i + 1) + '">' + (i + 1) + '</button>';
+		});
+		var btns = '';
+		SCALE.forEach(function (s, i) {
+			var v = s.v(q), on = cur === v;
+			btns += '<button type="button" class="tnp-sbtn is-' + s.cls + (on ? ' is-selected' : '') + '" data-v="' + esc(v) + '" role="radio" aria-checked="' + on + '" aria-label="' + s.label + '" title="' + s.label + ' (phím ' + (i + 1) + ')"></button>';
+		});
+		this.html(
+			'<div class="tnp-card tnp-quiz tnp-big tnp-scale">' +
+				'<div class="tnp-btop"><span class="tnp-count">Câu <b>' + (st.index + 1) + '</b> / ' + n + '</span>' +
+					'<span class="tnp-bdone">Đã trả lời <b>' + answeredCount(st) + '</b></span>' +
+					(st.showTimer ? '<span class="tnp-timer" title="Thời gian đã làm"></span>' : '') + '</div>' +
+				'<div class="tnp-bar"><span style="width:' + Math.round(answeredCount(st) / n * 100) + '%"></span></div>' +
+				'<div class="tnp-bmain">' +
+					'<h3 class="tnp-btitle tnp-stitle">' + esc(q.prompt) + '</h3>' +
+					bodyHtml(q) +
+					'<div class="tnp-srow">' +
+						side(q.options[0], 'A', 'is-a') +
+						'<div class="tnp-sscale" role="radiogroup" aria-label="Bạn giống A hay B hơn">' +
+							'<div class="tnp-sbtns">' + btns + '</div>' +
+							'<div class="tnp-slabels"><span class="is-a">Giống A</span><span>Phân vân</span><span class="is-b">Giống B</span></div>' +
+						'</div>' +
+						side(q.options[1], 'B', 'is-b') +
+					'</div>' +
+					'<p class="tnp-bauto">Chọn xong tự sang câu tiếp theo.<span class="tnp-bkbd"> Phím 1–5 để chọn mức, ← → để chuyển câu.</span></p>' +
+				'</div>' +
+				'<div class="tnp-bdots"' + (st.dotsOpen ? '' : ' hidden') + '><div class="tnp-dots">' + dots + '</div></div>' +
+				'<div class="tnp-nav tnp-bnav">' +
+					'<button type="button" class="tnp-btn tnp-btn-ghost" data-act="prev"' + (st.index === 0 ? ' disabled' : '') + '>← Câu trước</button>' +
+					'<button type="button" class="tnp-blist" data-act="list" aria-expanded="' + st.dotsOpen + '">Danh sách ' + n + ' câu</button>' +
+					(last ? '<button type="button" class="tnp-btn" data-act="finish">Nộp bài</button>'
+						: '<button type="button" class="tnp-btn" data-act="next">Câu tiếp →</button>') +
+				'</div>' +
+			'</div>'
+		);
+		this.root.querySelectorAll('.tnp-sbtn').forEach(function (b) {
+			b.onclick = function () { self.pickScale(b.getAttribute('data-v')); };
+		});
+		this.root.querySelectorAll('[data-go]').forEach(function (b) {
+			b.onclick = function () { self.go(+b.getAttribute('data-go')); };
+		});
+		var on = function (act, fn) { var b = self.root.querySelector('[data-act="' + act + '"]'); if (b) { b.onclick = fn; } };
+		on('prev', function () { self.go(st.index - 1); });
+		on('next', function () { self.go(st.index + 1); });
+		on('finish', function () { self.confirmFinish(); });
+		on('list', function () {
+			st.dotsOpen = !st.dotsOpen;
+			var p = self.root.querySelector('.tnp-bdots');
+			p.hidden = !st.dotsOpen;
+			this.setAttribute('aria-expanded', st.dotsOpen);
+			var c = p.querySelector('.tnp-dot.is-current');
+			if (st.dotsOpen && c && c.scrollIntoView) { c.scrollIntoView({ block: 'nearest' }); }
+		});
+		this.bindKeys();
+		this.tick();
+	};
+
+	Quiz.prototype.pickScale = function (v) {
+		var self = this, st = this.st, q = st.questions[st.index], last = st.index === st.questions.length - 1;
+		st.answers[q.id] = v;
+		this.track();
+		this.root.querySelectorAll('.tnp-sbtn').forEach(function (x) {
+			var on = x.getAttribute('data-v') === v;
+			x.classList.toggle('is-selected', on);
+			x.setAttribute('aria-checked', on);
+		});
+		if (!last) { setTimeout(function () { if (self.st === st && st.stage === 'quiz' && st.questions[st.index] === q) { self.go(st.index + 1); } }, 350); }
+		else { this.renderQuestion(); }
+	};
+
+	// Phím tắt trên máy tính: A, B… chọn đáp án; ← → chuyển câu. Chỉ khi bài MBTI đang hiện trên màn hình.
+	Quiz.prototype.bindKeys = function () {
+		var self = this;
+		if (this.keysBound) { return; }
+		this.keysBound = true;
+		document.addEventListener('keydown', function (e) {
+			var st = self.st;
+			if (!st || st.stage !== 'quiz' || !self.root.querySelector('.tnp-big') || !self.root.offsetParent) { return; }
+			if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) { return; }
+			if (e.key === 'ArrowRight' && st.index < st.questions.length - 1) { e.preventDefault(); self.go(st.index + 1); return; }
+			if (e.key === 'ArrowLeft' && st.index > 0) { e.preventDefault(); self.go(st.index - 1); return; }
+			var q = st.questions[st.index];
+			if (self.root.querySelector('.tnp-scale')) {
+				var lv = '12345'.indexOf(e.key);
+				if (lv !== -1 && e.key.length === 1) { e.preventDefault(); self.pickScale(SCALE[lv].v(q)); }
+				return;
+			}
+			var i = 'ABCDEFGH'.indexOf(String(e.key || '').toUpperCase());
+			if (i !== -1 && e.key.length === 1 && q && q.options[i]) { e.preventDefault(); self.pickBig(q.options[i].key); }
+		});
 	};
 
 	Quiz.prototype.confirmFinish = function () {
@@ -277,6 +497,7 @@
 			b.onclick = function () {
 				var q = st.questions[+b.closest('.tnp-litem').getAttribute('data-qi')];
 				pick(st, q, b.getAttribute('data-key'));
+				self.track();
 				syncOpts(self.root, st, q);
 				b.closest('.tnp-litem').classList.remove('is-missing');
 				update();
@@ -377,12 +598,14 @@
 
 	Quiz.prototype.go = function (i) {
 		if (i < 0 || i >= this.st.questions.length) { return; }
+		this.lap();
 		this.st.index = i;
 		this.renderQuestion();
 	};
 
 	Quiz.prototype.finishQuestions = function (timeout) {
 		clearInterval(this.timer);
+		if (this.st.stage === 'quiz') { this.lap(); this.event('submit'); }
 		if (!this.st.finishedAt) { this.st.finishedAt = Date.now(); }
 		this.st.stage = 'age';
 		if (this.st.needsAge) { this.renderAge(timeout); } else { this.renderSubmitting(timeout); }
@@ -450,6 +673,7 @@
 				elapsed: Math.round((st.finishedAt - st.startedAt) / 1000),
 				task_code: code || '',
 				no_task: noTask ? 1 : 0,
+				qtimes: st.qt || {},
 				page: window.location.href
 			})
 		}).then(function (r) { return r.json().then(function (d) { if (!r.ok) { throw d; } return d; }); });

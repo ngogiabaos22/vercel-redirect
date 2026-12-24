@@ -465,7 +465,7 @@ class TNP_IQ_Tests {
 				if ( '' !== $k && isset( $q['options'][ $k ] ) ) {
 					$o = $q['options'][ $k ];
 					if ( isset( $got[ $o['dim'] ] ) ) {
-						$got[ $o['dim'] ] += $o['pts'];
+						$got[ $o['dim'] ] += $o['pts'] * ( $q['weight'] ?? 1 ); // weight: mức của thang 5 mức MBTI, mặc định 1
 					}
 				}
 			}

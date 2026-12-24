@@ -228,3 +228,84 @@
 	.tnp-score b{font-size:56px}
 	.tnp-pct{font-size:18px}
 }
+
+/* ---------- Giao diện MBTI (chỉ bài MBTI): lấp đầy khung, câu hỏi ở giữa, thẻ đáp án lớn ---------- */
+.tnp-modal-body.tnp-has-big{display:flex;flex-direction:column}
+.tnp-modal-body.tnp-has-big>.tnp-iq{flex:1 0 auto;display:flex;flex-direction:column;width:100%;max-width:820px}
+.tnp-modal-body.tnp-has-big .tnp-big{flex:1 0 auto}
+.tnp-big{display:flex;flex-direction:column;min-height:520px}
+.tnp-btop{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--mu);margin-bottom:10px}
+.tnp-btop .tnp-count b,.tnp-bdone b{color:var(--ink)}
+.tnp-bdone{margin-left:auto}
+.tnp-bmain{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:18px;width:100%;max-width:640px;margin:0 auto;padding:28px 0}
+.tnp-bhint{align-self:flex-start;background:#eef2ff;color:#4338ca;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600}
+.tnp-big .tnp-btitle{font-size:28px!important;line-height:1.3!important;margin:0!important}
+.tnp-big .tnp-qbody,.tnp-big .tnp-qimg{margin:0}
+.tnp-bopts{display:flex;flex-direction:column;gap:12px}
+.tnp-bopt{display:flex;align-items:center;gap:16px;min-height:80px;padding:16px 20px;background:#fff;border:2px solid var(--bd);border-radius:18px;color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s,box-shadow .15s}
+.tnp-bopt:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+.tnp-bopt.is-selected{border-color:var(--p);background:#f5f6ff;box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+.tnp-bradio{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid #cbd5e1;background:#fff;transition:border .15s}
+.tnp-bopt.is-selected .tnp-bradio{border:7px solid var(--p)}
+.tnp-btext{flex:1 1 auto;font-size:18px;line-height:1.4;font-weight:500}
+.tnp-bkey{flex:0 0 auto;border:1px solid var(--bd);border-radius:6px;padding:3px 9px;color:var(--mu);font-size:13px;font-weight:700}
+.tnp-bopt.is-selected .tnp-bkey{border-color:#c7d2fe;color:#4338ca}
+.tnp-bopt .tnp-opt-img{width:72px;flex:0 0 72px;padding:6px}
+.tnp-bauto{margin:0!important;font-size:13px;color:var(--mu)}
+.tnp-bdots{border-top:1px solid var(--bd);padding-top:12px;max-height:200px;overflow-y:auto}
+.tnp-bdots .tnp-dots{margin:0}
+.tnp-bnav{align-items:center;margin-top:0;padding-top:16px;border-top:1px solid var(--bd)}
+.tnp-bnav .tnp-btn{min-width:170px}
+.tnp-blist{background:none;border:0;color:var(--p);font-weight:600;font-size:14px;cursor:pointer;padding:8px}
+.tnp-blist[aria-expanded="true"]{text-decoration:underline}
+@media (hover:hover){.tnp-bopt:hover{border-color:#a5b4fc}}
+@media (hover:none){.tnp-bkbd,.tnp-bkey{display:none}}
+@media (max-width:600px){
+	.tnp-big{min-height:calc(100vh - 90px);min-height:calc(100dvh - 90px)}
+	.tnp-bmain{padding:18px 0;gap:16px}
+	.tnp-big .tnp-btitle{font-size:24px!important}
+	.tnp-btop{font-size:14px}
+	.tnp-bopt{min-height:76px;padding:14px 16px;gap:14px}
+	.tnp-btext{font-size:17px}
+	.tnp-bnav{flex-wrap:wrap;margin:0 -14px -18px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+	.tnp-bnav .tnp-btn{flex:1 1 40%;min-width:0}
+	.tnp-blist{order:3;flex:1 1 100%;padding:4px}
+	.tnp-bdots .tnp-dots{flex-wrap:wrap;overflow:visible}
+}
+
+/* MBTI câu 2 đáp án: thang 5 mức (đề xuất C) */
+.tnp-iq .tnp-scale .tnp-bmain{max-width:760px;gap:28px}
+.tnp-iq .tnp-scale .tnp-stitle{text-align:center;font-size:30px;line-height:1.28}
+.tnp-iq .tnp-srow{display:flex;align-items:center;gap:24px}
+.tnp-iq .tnp-sside{flex:0 0 190px;padding:18px;border-radius:18px;font-size:16px;line-height:1.45;font-weight:600;display:flex;flex-direction:column;gap:10px}
+.tnp-iq .tnp-sside.is-a{background:#eef2ff;color:#3730a3}
+.tnp-iq .tnp-sside.is-b{background:#fff7ed;color:#9a3412}
+.tnp-iq .tnp-sside .tnp-opt-img img{max-width:100%;max-height:120px;border-radius:10px}
+.tnp-iq .tnp-sscale{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.tnp-iq .tnp-sbtns{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tnp-iq .tnp-sbtn{flex:none;padding:0;margin:0;border-radius:50%;border:3px solid;background:#fff;cursor:pointer;box-shadow:none;transition:transform .12s,background .12s;min-height:0;line-height:1}
+.tnp-iq .tnp-sbtn:hover{transform:scale(1.08)}
+.tnp-iq .tnp-sbtn:focus-visible{outline:3px solid #a5b4fc;outline-offset:3px}
+.tnp-iq .tnp-sbtn.is-a2,.tnp-iq .tnp-sbtn.is-b2{width:64px;height:64px}
+.tnp-iq .tnp-sbtn.is-a1,.tnp-iq .tnp-sbtn.is-b1{width:52px;height:52px}
+.tnp-iq .tnp-sbtn.is-mid{width:42px;height:42px;border-color:#94a3b8}
+.tnp-iq .tnp-sbtn.is-a2{border-color:#4f46e5}.tnp-iq .tnp-sbtn.is-a1{border-color:#818cf8}
+.tnp-iq .tnp-sbtn.is-b1{border-color:#fb923c}.tnp-iq .tnp-sbtn.is-b2{border-color:#ea580c}
+.tnp-iq .tnp-sbtn.is-selected{background:currentColor}
+.tnp-iq .tnp-sbtn.is-a2.is-selected{background:#4f46e5}.tnp-iq .tnp-sbtn.is-a1.is-selected{background:#818cf8}
+.tnp-iq .tnp-sbtn.is-mid.is-selected{background:#94a3b8}
+.tnp-iq .tnp-sbtn.is-b1.is-selected{background:#fb923c}.tnp-iq .tnp-sbtn.is-b2.is-selected{background:#ea580c}
+.tnp-iq .tnp-slabels{display:grid;grid-template-columns:1fr auto 1fr;font-size:13px;font-weight:600;color:#64748b}
+.tnp-iq .tnp-slabels .is-a{color:#4338ca}.tnp-iq .tnp-slabels .is-b{color:#c2410c}
+.tnp-iq .tnp-scale .tnp-bauto{text-align:center}
+@media (max-width:640px){
+	.tnp-iq .tnp-scale .tnp-stitle{font-size:24px}
+	.tnp-iq .tnp-srow{flex-wrap:wrap;gap:12px}
+	.tnp-iq .tnp-sside{flex:1 1 0;min-width:0;padding:14px;font-size:15px}
+	.tnp-iq .tnp-sside.is-b{order:2}
+	.tnp-iq .tnp-sscale{order:3;flex:1 1 100%;margin-top:12px;padding:0 4px}
+	.tnp-iq .tnp-sbtn.is-a2,.tnp-iq .tnp-sbtn.is-b2{width:56px;height:56px}
+	.tnp-iq .tnp-sbtn.is-a1,.tnp-iq .tnp-sbtn.is-b1{width:46px;height:46px}
+	.tnp-iq .tnp-sbtn.is-mid{width:38px;height:38px}
+}
+.tnp-iq .tnp-slabels .is-b{text-align:right}
