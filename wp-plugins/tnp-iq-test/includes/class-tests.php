@@ -137,6 +137,12 @@ class TNP_IQ_Tests {
 		<?php
 	}
 
+	/** Bắt buộc trả lời đủ mọi câu mới được nộp bài (trừ khi hết giờ). */
+	public static function full_of( $slug ) {
+		$term = '' !== $slug ? get_term_by( 'slug', $slug, TNP_IQ_Questions::TAX ) : null;
+		return $term && '1' === (string) get_term_meta( $term->term_id, 'tnp_full', true );
+	}
+
 	/** Bài test có bật xáo trộn thứ tự đáp án không. */
 	public static function shuffle_of( $slug ) {
 		if ( '' === $slug ) {
@@ -201,6 +207,10 @@ class TNP_IQ_Tests {
 			<label for="tnp-layout">Cách trình bày</label>
 			<?php self::display_fields( 'step', false ); ?>
 		</div>
+		<div class="form-field">
+			<label><input type="checkbox" name="tnp_full" value="1" style="width:auto"> Phải trả lời đủ tất cả câu mới được nộp bài</label>
+			<p>Bấm Nộp bài khi còn câu trống sẽ hiện thông báo và đưa người làm tới câu còn thiếu. Hết giờ thì vẫn tự nộp.</p>
+		</div>
 		<div class="form-field tnp-task-field">
 			<label>Nhiệm vụ</label>
 			<?php self::task_fields( false, '' ); ?>
@@ -225,6 +235,11 @@ class TNP_IQ_Tests {
 		<tr class="form-field">
 			<th scope="row"><label for="tnp-layout">Cách trình bày</label></th>
 			<td><?php self::display_fields( 'list' === get_term_meta( $term->term_id, 'tnp_layout', true ) ? 'list' : 'step', '1' === (string) get_term_meta( $term->term_id, 'tnp_multi', true ) ); ?></td>
+		</tr>
+		<tr class="form-field">
+			<th scope="row">Nộp bài</th>
+			<td><label><input type="checkbox" name="tnp_full" value="1" <?php checked( '1', (string) get_term_meta( $term->term_id, 'tnp_full', true ) ); ?> style="width:auto"> Phải trả lời đủ tất cả câu mới được nộp bài</label>
+				<p class="description">Bấm Nộp bài khi còn câu trống sẽ hiện thông báo và đưa người làm tới câu còn thiếu. Hết giờ thì vẫn tự nộp.</p></td>
 		</tr>
 		<tr class="form-field tnp-task-field">
 			<th scope="row">Nhiệm vụ</th>
@@ -346,6 +361,7 @@ class TNP_IQ_Tests {
 		update_term_meta( $term_id, 'tnp_task_on', empty( $_POST['tnp_task_on'] ) ? '0' : '1' );
 		update_term_meta( $term_id, 'tnp_layout', 'list' === ( $_POST['tnp_layout'] ?? '' ) ? 'list' : 'step' );
 		update_term_meta( $term_id, 'tnp_multi', empty( $_POST['tnp_multi'] ) ? '0' : '1' );
+		update_term_meta( $term_id, 'tnp_full', empty( $_POST['tnp_full'] ) ? '0' : '1' );
 		update_term_meta( $term_id, 'tnp_task_tag', sanitize_text_field( wp_unslash( $_POST['tnp_task_tag'] ?? '' ) ) );
 	}
 
@@ -416,6 +432,9 @@ class TNP_IQ_Tests {
 			}
 			if ( self::multi_of( $term->slug ) ) {
 				$tags[] = 'Chọn nhiều';
+			}
+			if ( self::full_of( $term->slug ) ) {
+				$tags[] = 'Bắt buộc đủ câu';
 			}
 			return esc_html( self::types()[ self::type_of( $term->slug ) ]['short'] )
 				. ( $tags ? '<br><small class="tnp-any">' . esc_html( implode( ' · ', $tags ) ) . '</small>' : '' );

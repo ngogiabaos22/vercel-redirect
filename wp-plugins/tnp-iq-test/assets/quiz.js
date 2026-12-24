@@ -53,7 +53,7 @@
 					api: c.api, test: c.test || '', token: d.token, questions: d.questions, limit: d.timeLimit,
 					kind: d.kind || 'iq', needsAge: d.needsAge !== false, showTimer: d.showTimer !== false,
 					task: d.task || null, unlocked: false,
-					layout: d.layout === 'list' ? 'list' : 'step', multi: !!d.multi, flags: {},
+					layout: d.layout === 'list' ? 'list' : 'step', multi: !!d.multi, full: !!d.full, flags: {},
 					answers: {}, index: 0, startedAt: Date.now(), finishedAt: null, stage: 'quiz',
 					qt: {}, qEnter: Date.now(), ev: {}, dotsOpen: false
 				};
@@ -438,7 +438,7 @@
 		this.keysBound = true;
 		document.addEventListener('keydown', function (e) {
 			var st = self.st;
-			if (!st || st.stage !== 'quiz' || !self.root.querySelector('.tnp-big') || !self.root.offsetParent) { return; }
+			if (!st || st.stage !== 'quiz' || !self.root.querySelector('.tnp-big') || self.root.querySelector('.tnp-pop') || !self.root.offsetParent) { return; }
 			if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) { return; }
 			if (e.key === 'ArrowRight' && st.index < st.questions.length - 1) { e.preventDefault(); self.go(st.index + 1); return; }
 			if (e.key === 'ArrowLeft' && st.index > 0) { e.preventDefault(); self.go(st.index - 1); return; }
@@ -453,8 +453,44 @@
 		});
 	};
 
+	/* Bài bắt buộc trả lời đủ: thông báo các câu còn trống, đưa tới câu đầu tiên còn thiếu. */
+	Quiz.prototype.showMissing = function (goTo) {
+		var self = this, st = this.st, miss = [];
+		st.questions.forEach(function (q, i) { if (!isAnswered(st, q)) { miss.push(i); } });
+		if (!miss.length) { return; }
+		goTo = goTo || function (i) { self.go(i); };
+		var old = this.root.querySelector('.tnp-pop');
+		if (old) { old.remove(); }
+		var box = document.createElement('div');
+		box.className = 'tnp-pop';
+		box.innerHTML =
+			'<div class="tnp-pop-box" role="alertdialog" aria-modal="true" aria-describedby="tnp-pop-d">' +
+				'<p id="tnp-pop-d">Bạn còn ' + miss.length + ' câu chưa trả lời. Vui lòng trả lời toàn bộ câu hỏi để xem kết quả.</p>' +
+				'<div class="tnp-pop-acts">' +
+					'<button type="button" class="tnp-pop-btn is-close" data-pop="close">Đóng</button>' +
+					'<button type="button" class="tnp-pop-btn is-go" data-pop="go">Đến câu chưa làm</button>' +
+				'</div>' +
+			'</div>';
+		var card = this.root.querySelector('.tnp-card') || this.root;
+		card.appendChild(box);
+		var close = function () { box.remove(); document.removeEventListener('keydown', esc_); };
+		var esc_ = function (e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+		document.addEventListener('keydown', esc_);
+		box.onclick = function (e) {
+			var t = e.target.closest ? e.target.closest('[data-pop]') : null;
+			if (e.target === box || (t && t.getAttribute('data-pop') === 'close')) { close(); return; }
+			if (!t) { return; }
+			var i = miss[0];
+			close();
+			goTo(i);
+		};
+		var first = box.querySelector('[data-pop="go"]');
+		if (first) { first.focus(); }
+	};
+
 	Quiz.prototype.confirmFinish = function () {
 		var miss = this.st.questions.length - answeredCount(this.st);
+		if (miss > 0 && this.st.full) { this.showMissing(); return false; }
 		if (miss > 0 && !window.confirm('Bạn còn ' + miss + ' câu chưa trả lời. Vẫn nộp bài?')) { return false; }
 		this.finishQuestions(false);
 		return true;
@@ -525,6 +561,7 @@
 				self.root.querySelectorAll('.tnp-litem').forEach(function (el) {
 					el.classList.toggle('is-missing', !isAnswered(st, st.questions[+el.getAttribute('data-qi')]));
 				});
+				if (st.full) { self.showMissing(function (i) { jump(self.root.querySelector('#tnp-q-' + st.questions[i].id)); }); return; }
 				if (!window.confirm('Bạn còn ' + missing.length + ' câu chưa trả lời (đánh dấu đỏ). Vẫn nộp bài?')) {
 					jump(self.root.querySelector('#tnp-q-' + missing[0].id));
 					return;

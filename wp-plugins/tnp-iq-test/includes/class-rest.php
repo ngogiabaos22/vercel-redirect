@@ -248,6 +248,7 @@ class TNP_IQ_Rest {
 			'task'      => self::task_client( $test ),
 			'layout'    => TNP_IQ_Tests::layout_of( $test ),
 			'multi'     => TNP_IQ_Tests::multi_of( $test ),
+			'full'      => TNP_IQ_Tests::full_of( $test ),
 			'questions' => self::maybe_shuffle( array_map( array( 'TNP_IQ_Questions', 'public_data' ), $posts ), TNP_IQ_Tests::shuffle_of( $test ) ),
 		) );
 	}

@@ -115,6 +115,7 @@ class TNP_IQ_Json {
 				'layout'  => TNP_IQ_Tests::layout_of( $slug ),
 				'multi'   => '1' === (string) get_term_meta( $term->term_id, 'tnp_multi', true ),
 				'shuffle' => TNP_IQ_Tests::shuffle_of( $slug ),
+				'full'    => TNP_IQ_Tests::full_of( $slug ),
 				'task'    => array( 'on' => (bool) TNP_IQ_Tests::task_of( $slug ), 'tag' => $task ),
 			),
 			'questions'   => $questions,
@@ -258,6 +259,7 @@ class TNP_IQ_Json {
 			update_term_meta( $term->term_id, 'tnp_layout', 'list' === ( $t['layout'] ?? '' ) ? 'list' : 'step' );
 			update_term_meta( $term->term_id, 'tnp_multi', ! empty( $t['multi'] ) ? '1' : '0' );
 			update_term_meta( $term->term_id, 'tnp_shuffle', ! empty( $t['shuffle'] ) ? '1' : '0' );
+			update_term_meta( $term->term_id, 'tnp_full', ! empty( $t['full'] ) ? '1' : '0' );
 			update_term_meta( $term->term_id, 'tnp_task_on', ! empty( $task['on'] ) ? '1' : '0' );
 			update_term_meta( $term->term_id, 'tnp_task_tag', sanitize_text_field( (string) ( $task['tag'] ?? '' ) ) );
 		} elseif ( 'replace' === $opts['mode'] ) {

@@ -309,3 +309,16 @@
 	.tnp-iq .tnp-sbtn.is-mid{width:38px;height:38px}
 }
 .tnp-iq .tnp-slabels .is-b{text-align:right}
+
+/* Thông báo còn câu chưa trả lời (bài bắt buộc làm đủ) */
+.tnp-iq .tnp-pop{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.45);animation:tnp-pop-in .15s ease-out}
+.tnp-iq .tnp-pop-box{width:100%;max-width:420px;background:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:0 30px 60px -20px rgba(15,23,42,.45)}
+.tnp-iq .tnp-pop-box p{margin:0 0 20px;font-size:16px;line-height:1.6;color:var(--ink);text-align:left}
+.tnp-iq .tnp-pop-acts{display:flex;justify-content:flex-end;gap:10px}
+.tnp-iq .tnp-pop-btn{height:46px;padding:0 22px;border:0;border-radius:99px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:none}
+.tnp-iq .tnp-pop-btn.is-close{background:#f1f5f9;color:var(--ink);border:1.5px solid #e0e7ff}
+.tnp-iq .tnp-pop-btn.is-close:hover{background:#eef2ff}
+.tnp-iq .tnp-pop-btn.is-go{background:linear-gradient(90deg,var(--p),var(--p2));color:#fff;box-shadow:0 10px 22px -10px rgba(79,70,229,.7)}
+.tnp-iq .tnp-pop-btn.is-go:hover{opacity:.92}
+.tnp-iq .tnp-pop-btn:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+@keyframes tnp-pop-in{from{opacity:0}to{opacity:1}}
