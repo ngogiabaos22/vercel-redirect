@@ -22,6 +22,10 @@ class TNP_IQ_Tests {
 		add_filter( "manage_edit-{$tax}_columns", array( __CLASS__, 'term_columns' ) );
 		add_filter( "manage_{$tax}_custom_column", array( __CLASS__, 'term_column' ), 10, 3 );
 		add_action( 'wp_ajax_tnp_task_toggle', array( __CLASS__, 'ajax_task_toggle' ) );
+		add_action( 'wp_ajax_tnp_full_toggle', array( __CLASS__, 'ajax_full_toggle' ) );
+		add_filter( "bulk_actions-edit-{$tax}", array( __CLASS__, 'bulk_actions' ) );
+		add_filter( "handle_bulk_actions-edit-{$tax}", array( __CLASS__, 'handle_bulk' ), 10, 3 );
+		add_action( 'admin_notices', array( __CLASS__, 'bulk_notice' ) );
 		add_action( 'admin_footer-edit-tags.php', array( __CLASS__, 'task_toggle_script' ) );
 	}
 
@@ -378,6 +382,51 @@ class TNP_IQ_Tests {
 		wp_send_json_success( array( 'on' => $on ) );
 	}
 
+	/** Bật/tắt "bắt buộc trả lời đủ câu" ngay trong danh sách Bài test. */
+	public static function ajax_full_toggle() {
+		$term_id = absint( $_POST['term'] ?? 0 );
+		check_ajax_referer( 'tnp_full_toggle_' . $term_id, 'nonce' );
+		$term = get_term( $term_id, TNP_IQ_Questions::TAX );
+		if ( ! $term || is_wp_error( $term ) || ! current_user_can( 'edit_term', $term_id ) ) {
+			wp_send_json_error( array( 'message' => 'Không có quyền sửa bài test này.' ), 403 );
+		}
+		$on = ! empty( $_POST['on'] ) && '0' !== $_POST['on'];
+		update_term_meta( $term_id, 'tnp_full', $on ? '1' : '0' );
+		wp_send_json_success( array( 'on' => $on ) );
+	}
+
+	/** Hành động hàng loạt: tích nhiều bài test rồi bật/tắt "bắt buộc trả lời đủ câu". */
+	public static function bulk_actions( $actions ) {
+		$actions['tnp_full_on']  = 'Bật bắt buộc làm đủ câu';
+		$actions['tnp_full_off'] = 'Tắt bắt buộc làm đủ câu';
+		return $actions;
+	}
+
+	public static function handle_bulk( $redirect, $action, $ids ) {
+		if ( ! in_array( $action, array( 'tnp_full_on', 'tnp_full_off' ), true ) ) {
+			return $redirect;
+		}
+		$n = 0;
+		foreach ( (array) $ids as $id ) {
+			if ( current_user_can( 'edit_term', (int) $id ) ) {
+				update_term_meta( (int) $id, 'tnp_full', 'tnp_full_on' === $action ? '1' : '0' );
+				$n++;
+			}
+		}
+		return add_query_arg( array( 'tnp_full_done' => $n, 'tnp_full_state' => 'tnp_full_on' === $action ? 'on' : 'off' ), remove_query_arg( array( 'tnp_full_done', 'tnp_full_state' ), $redirect ) );
+	}
+
+	public static function bulk_notice() {
+		// phpcs:disable WordPress.Security.NonceVerification
+		if ( ! isset( $_GET['tnp_full_done'] ) || TNP_IQ_Questions::TAX !== ( $_GET['taxonomy'] ?? '' ) ) {
+			return;
+		}
+		$n  = absint( $_GET['tnp_full_done'] );
+		$on = 'on' === ( $_GET['tnp_full_state'] ?? '' );
+		// phpcs:enable
+		printf( '<div class="notice notice-success is-dismissible"><p>Đã %s bắt buộc làm đủ câu cho %d bài test.</p></div>', $on ? 'bật' : 'tắt', (int) $n );
+	}
+
 	public static function task_toggle_script() {
 		if ( TNP_IQ_Questions::TAX !== ( $_GET['taxonomy'] ?? '' ) ) {
 			return;
@@ -386,12 +435,12 @@ class TNP_IQ_Tests {
 		<script>
 		document.addEventListener('change', function (e) {
 			var box = e.target;
-			if (!box.matches || !box.matches('.tnp-task-toggle input')) { return; }
+			if (!box.matches || !box.matches('.tnp-task-toggle input, .tnp-full-toggle input')) { return; }
 			var label = box.parentNode.querySelector('b'), on = box.checked;
 			box.disabled = true;
 			label.textContent = on ? 'Bật' : 'Tắt';
 			var body = new FormData();
-			body.append('action', 'tnp_task_toggle');
+			body.append('action', box.closest('.tnp-full-toggle') ? 'tnp_full_toggle' : 'tnp_task_toggle');
 			body.append('term', box.getAttribute('data-term'));
 			body.append('nonce', box.getAttribute('data-nonce'));
 			body.append('on', on ? '1' : '0');
@@ -416,6 +465,7 @@ class TNP_IQ_Tests {
 			if ( 'name' === $k ) {
 				$new['tnp_type']      = 'Loại';
 				$new['tnp_task']      = 'Nhiệm vụ';
+				$new['tnp_full']      = 'Làm đủ câu';
 				$new['tnp_shortcode'] = 'Shortcode';
 			}
 		}
@@ -433,9 +483,6 @@ class TNP_IQ_Tests {
 			if ( self::multi_of( $term->slug ) ) {
 				$tags[] = 'Chọn nhiều';
 			}
-			if ( self::full_of( $term->slug ) ) {
-				$tags[] = 'Bắt buộc đủ câu';
-			}
 			return esc_html( self::types()[ self::type_of( $term->slug ) ]['short'] )
 				. ( $tags ? '<br><small class="tnp-any">' . esc_html( implode( ' · ', $tags ) ) . '</small>' : '' );
 		}
@@ -448,6 +495,16 @@ class TNP_IQ_Tests {
 				self::task_of( $term->slug ) ? 'checked' : '',
 				self::task_of( $term->slug ) ? 'Bật' : 'Tắt',
 				'' !== $tag ? '<code>' . esc_html( $tag ) . '</code>' : '<em class="tnp-any">mọi tag</em>'
+			);
+		}
+		if ( 'tnp_full' === $col ) {
+			$on = self::full_of( $term->slug );
+			return sprintf(
+				'<label class="tnp-switch tnp-full-toggle" title="Bắt buộc trả lời đủ tất cả câu mới được nộp bài"><input type="checkbox" data-term="%d" data-nonce="%s" %s><span></span><b>%s</b></label>',
+				$term_id,
+				esc_attr( wp_create_nonce( 'tnp_full_toggle_' . $term_id ) ),
+				$on ? 'checked' : '',
+				$on ? 'Bật' : 'Tắt'
 			);
 		}
 		if ( 'tnp_shortcode' === $col ) {

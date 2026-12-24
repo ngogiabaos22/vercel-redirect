@@ -65,7 +65,7 @@ Chuyển trọn bộ đề (cài đặt bài test + toàn bộ câu hỏi, đáp
 Cửa sổ bài test (mở bằng nút #tnp-test=…) luôn nằm trên các popup khác của trang (khuyến mãi, lightbox của theme…), chỉ nằm dưới popup nhiệm vụ Traffic Hila.
 
 == Bắt buộc trả lời đủ câu ==
-Trắc nghiệm → Bài test → Sửa → mục "Nộp bài": tích "Phải trả lời đủ tất cả câu mới được nộp bài". Khi người làm bấm Nộp bài mà còn câu trống, hiện thông báo "Bạn còn N câu chưa trả lời. Vui lòng trả lời toàn bộ câu hỏi để xem kết quả." với hai nút Đóng và "Đến câu chưa làm" (đưa tới câu trống đầu tiên; dạng dải câu thì các câu trống được viền đỏ). Hết giờ thì bài vẫn tự nộp. Bài không tích giữ hộp hỏi "Vẫn nộp bài?" như cũ. Danh sách bài test hiện nhãn "Bắt buộc đủ câu" ở cột Loại.
+Trắc nghiệm → Bài test → Sửa → mục "Nộp bài": tích "Phải trả lời đủ tất cả câu mới được nộp bài". Khi người làm bấm Nộp bài mà còn câu trống, hiện thông báo "Bạn còn N câu chưa trả lời. Vui lòng trả lời toàn bộ câu hỏi để xem kết quả." với hai nút Đóng và "Đến câu chưa làm" (đưa tới câu trống đầu tiên; dạng dải câu thì các câu trống được viền đỏ). Hết giờ thì bài vẫn tự nộp. Bài không tích giữ hộp hỏi "Vẫn nộp bài?" như cũ. Bật/tắt nhanh ngay ở danh sách Trắc nghiệm → Bài test: công tắc ở cột "Làm đủ câu", hoặc tích nhiều bài rồi chọn Hành động hàng loạt → "Bật bắt buộc làm đủ câu" / "Tắt bắt buộc làm đủ câu" → Áp dụng.
 
 == Cách trình bày và chọn nhiều đáp án ==
 Trắc nghiệm → Bài test → Sửa (hoặc khi thêm mới) → "Cách trình bày". Hai tuỳ chọn độc lập, dùng cho mọi loại bài:
