@@ -51,7 +51,7 @@ class TNP_IQ_Report {
 		// phpcs:disable WordPress.Security.NonceVerification
 		$tab   = sanitize_key( $_GET['tab'] ?? 'overview' );
 		$tab   = isset( self::tabs()[ $tab ] ) ? $tab : 'overview';
-		$range = sanitize_key( $_GET['range'] ?? '30' );
+		$range = sanitize_key( $_GET['range'] ?? 'today' );
 		$today = current_time( 'Y-m-d' );
 		$from  = self::date_arg( 'from' );
 		$to    = self::date_arg( 'to' );
@@ -60,7 +60,7 @@ class TNP_IQ_Report {
 				list( $from, $to ) = array( $to, $from );
 			}
 		} else {
-			$range = isset( self::ranges()[ $range ] ) ? $range : '30';
+			$range = isset( self::ranges()[ $range ] ) ? $range : 'today';
 			$to    = $today;
 			switch ( $range ) {
 				case 'today':

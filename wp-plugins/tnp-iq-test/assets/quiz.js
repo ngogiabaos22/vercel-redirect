@@ -295,7 +295,6 @@
 					'<span class="tnp-bhint">Chọn điều gần với bạn nhất</span>' +
 					'<h3 class="tnp-btitle">' + esc(q.prompt) + '</h3>' +
 					bodyHtml(q) + opts +
-					'<p class="tnp-bauto">Chọn xong tự sang câu tiếp theo.<span class="tnp-bkbd"> Phím ' + keys + ' để chọn, ← → để chuyển câu.</span></p>' +
 				'</div>' +
 				'<div class="tnp-bdots"' + (st.dotsOpen ? '' : ' hidden') + '><div class="tnp-dots">' + dots + '</div></div>' +
 				'<div class="tnp-nav tnp-bnav">' +
@@ -387,7 +386,6 @@
 						'</div>' +
 						side(q.options[1], 'B', 'is-b') +
 					'</div>' +
-					'<p class="tnp-bauto">Chọn xong tự sang câu tiếp theo.<span class="tnp-bkbd"> Phím 1–5 để chọn mức, ← → để chuyển câu.</span></p>' +
 				'</div>' +
 				'<div class="tnp-bdots"' + (st.dotsOpen ? '' : ' hidden') + '><div class="tnp-dots">' + dots + '</div></div>' +
 				'<div class="tnp-nav tnp-bnav">' +
