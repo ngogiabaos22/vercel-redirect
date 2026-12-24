@@ -1,119 +1,66 @@
-import { useState } from 'react';
-import type { Tx } from '../lib/types.ts';
-import { byCategory, byMonth, within } from '../lib/stats.ts';
-import { compact, vnd } from '../lib/money.ts';
+import { type Data, KINDS, KIND_NAME, type Kind } from '../lib/types.ts';
+import { monthsOf, total } from '../lib/stats.ts';
+import { vnd } from '../lib/money.ts';
+import { Columns } from './Columns.tsx';
+import { Group, TARGET_NAME } from './Group.tsx';
+import { Summary } from './Summary.tsx';
 
-/** Mốc trục tròn số: 1, 2 hoặc 5 nhân lũy thừa 10. */
-function ticks(max: number): number[] {
-	const raw = max / 3;
-	const p = 10 ** Math.floor(Math.log10(raw));
-	const step = [1, 2, 5, 10].map((k) => k * p).find((s) => s >= raw)!;
-	const out = [0];
-	while (out.at(-1)! < max) out.push(out.at(-1)! + step);
-	return out;
+interface Props {
+	data: Data;
+	year: string;
+	onMonth(m: string): void;
+	onPick(kind: Kind, category: string): void;
+	onTarget(): void;
 }
 
-export function YearView({ txs, year, onMonth }: { txs: Tx[]; year: string; onMonth(m: string): void }) {
-	const [hover, setHover] = useState<number | null>(null);
-	const months = byMonth(txs, year);
-	const max = Math.max(...months.flatMap((m) => [m.thu, m.chi]));
-	const list = within(txs, year);
-	if (!max) return null;
-	const axis = ticks(max);
-	const top = axis.at(-1)!;
-	const h = hover === null ? null : months[hover];
-
+export function YearView({ data, year, onMonth, onPick, onTarget }: Props) {
+	const months = monthsOf(year);
 	return (
 		<>
-			<section className="card">
-				<div className="head">
-					<h2>Thu và chi từng tháng</h2>
-					<p className="legend">
-						<span>
-							<i className="dot thu" /> Thu
-						</span>
-						<span>
-							<i className="dot chi" /> Chi
-						</span>
-					</p>
-				</div>
-				<p className="read" aria-live="polite">
-					{h ? `Tháng ${hover! + 1}: thu ${vnd(h.thu)}, chi ${vnd(h.chi)}, còn ${vnd(h.thu - h.chi)}` : 'Bấm vào một tháng để xem chi tiết tháng đó.'}
-				</p>
-				<div className="year-plot" onPointerLeave={() => setHover(null)}>
-					<div className="axis" aria-hidden>
-						{axis.map((t) => (
-							<span key={t} style={{ bottom: `${(t / top) * 100}%` }}>
-								{compact(t)}
-							</span>
-						))}
-					</div>
-					<div className="grid" aria-hidden>
-						{axis.map((t) => (
-							<i key={t} style={{ bottom: `${(t / top) * 100}%` }} />
-						))}
-					</div>
-					<div className="cols">
-						{months.map((m, i) => (
-							<button
-								key={m.month}
-								type="button"
-								aria-label={`Tháng ${i + 1}: thu ${vnd(m.thu)}, chi ${vnd(m.chi)}`}
-								onPointerEnter={() => setHover(i)}
-								onFocus={() => setHover(i)}
-								onBlur={() => setHover(null)}
-								onClick={() => onMonth(m.month)}
-							>
-								<span className="pair">
-									<i className="thu" style={{ height: `${(m.thu / top) * 100}%` }} />
-									<i className="chi" style={{ height: `${(m.chi / top) * 100}%` }} />
-								</span>
-								<small>{i + 1}</small>
-							</button>
-						))}
-					</div>
-				</div>
-			</section>
-
-			<section className="card">
-				<h2>Bảng cả năm</h2>
-				<div className="scroll" tabIndex={0} role="region" aria-label="Bảng thu chi theo danh mục và tháng">
-					<table>
-						<thead>
-							<tr>
-								<th scope="col">Danh mục</th>
-								{months.map((m, i) => (
-									<th scope="col" key={m.month}>
-										T{i + 1}
-									</th>
-								))}
-								<th scope="col">Cả năm</th>
-							</tr>
-						</thead>
-						{(['thu', 'chi'] as const).map((kind) => (
-							<tbody key={kind}>
-								<tr className="total">
-									<th scope="row">{kind === 'thu' ? 'Tổng thu' : 'Tổng chi'}</th>
-									{months.map((m) => (
-										<td key={m.month}>{m[kind] ? compact(m[kind]) : ''}</td>
-									))}
-									<td>{compact(months.reduce((s, m) => s + m[kind], 0))}</td>
-								</tr>
-								{byCategory(list, kind).map((c) => (
-									<tr key={c.name}>
-										<th scope="row">{c.name}</th>
-										{months.map((m) => {
-											const v = list.reduce((s, t) => (t.kind === kind && t.category === c.name && t.at.startsWith(m.month) ? s + t.amount : s), 0);
-											return <td key={m.month}>{v ? compact(v) : ''}</td>;
-										})}
-										<td>{compact(c.amount)}</td>
-									</tr>
-								))}
-							</tbody>
-						))}
-					</table>
-				</div>
-			</section>
+			<Summary data={data} period={year} />
+			{KINDS.map((kind) => {
+				const each = months.map((m) => total(data, kind, m));
+				const values = each.map((t) => t.actual);
+				// Chỉ tính những tháng có ghi, để tháng chưa tới không kéo trung bình xuống
+				const used = values.map((v, i) => ({ v, i })).filter((x) => x.v > 0);
+				const high = used.reduce((a, b) => (b.v > a.v ? b : a), used[0]);
+				const low = used.reduce((a, b) => (b.v < a.v ? b : a), used[0]);
+				return (
+					<Group key={kind} data={data} kind={kind} period={year} onTarget={onTarget} onPick={(c) => onPick(kind, c)}>
+						{used.length ? (
+							<>
+								<h3>{KIND_NAME[kind]} từng tháng</h3>
+								<Columns
+									kind={kind}
+									values={values}
+									targets={each.map((t) => t.target)}
+									targetName={TARGET_NAME[kind]}
+									label={(i) => String(i + 1)}
+									read={(i) => `Tháng ${i + 1}: ${vnd(values[i])}${each[i].target ? `, ${TARGET_NAME[kind].toLowerCase()} ${vnd(each[i].target)}` : ''}`}
+									hint="Bấm vào một tháng để mở báo cáo tháng đó"
+									onPick={(i) => onMonth(months[i])}
+								/>
+								<dl className="facts">
+									<div>
+										<dt>Trung bình mỗi tháng</dt>
+										<dd>{vnd(values.reduce((s, v) => s + v, 0) / used.length)}</dd>
+									</div>
+									<div>
+										<dt>Cao nhất, tháng {high.i + 1}</dt>
+										<dd>{vnd(high.v)}</dd>
+									</div>
+									<div>
+										<dt>Thấp nhất, tháng {low.i + 1}</dt>
+										<dd>{vnd(low.v)}</dd>
+									</div>
+								</dl>
+							</>
+						) : (
+							<p className="muted">Năm {year} chưa ghi khoản nào ở nhóm này.</p>
+						)}
+					</Group>
+				);
+			})}
 		</>
 	);
 }

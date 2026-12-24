@@ -1,4 +1,4 @@
-import type { Tx } from '../lib/types.ts';
+import { KIND_NAME, type Tx } from '../lib/types.ts';
 import { sum } from '../lib/stats.ts';
 import { vnd } from '../lib/money.ts';
 import { dayLabel, weekday } from '../lib/time.ts';
@@ -28,7 +28,10 @@ export function TxList({ txs, onEdit }: { txs: Tx[]; onEdit(t: Tx): void }) {
 										<span className={`dot ${t.kind}`} aria-hidden />
 										<span className="what">
 											<span>{t.note || t.category}</span>
-											{t.note && t.note.toLowerCase() !== t.category.toLowerCase() && <small>{t.category}</small>}
+											<small>
+												{KIND_NAME[t.kind]}
+												{t.note && ` · ${t.category}`}
+											</small>
 										</span>
 										<b className="num">
 											{t.kind === 'thu' ? '+' : '−'}

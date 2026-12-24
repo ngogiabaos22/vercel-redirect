@@ -1,4 +1,7 @@
-export type Kind = 'thu' | 'chi';
+/** Bốn nhóm như trong sheet: Thu nhập, Chi phí, Trả nợ, Tiết kiệm. */
+export type Kind = 'thu' | 'chi' | 'no' | 'tk';
+export const KINDS: Kind[] = ['thu', 'chi', 'no', 'tk'];
+export const KIND_NAME: Record<Kind, string> = { thu: 'Thu nhập', chi: 'Chi phí', no: 'Trả nợ', tk: 'Tiết kiệm' };
 
 export interface Entry {
 	/** Giờ Việt Nam, dạng YYYY-MM-DDTHH:mm:ss */
@@ -15,21 +18,20 @@ export interface Tx extends Entry {
 
 export interface Category {
 	name: string;
-	/** Chi: khoản cần thiết. Thu: nguồn thu chính. */
+	/** Cột đánh dấu trong tab Cài đặt: thu nhập chính, chi cần thiết... */
 	main: boolean;
 }
 
-export interface Categories {
-	thu: Category[];
-	chi: Category[];
-}
+export type Categories = Record<Kind, Category[]>;
 
-export type Budgets = Record<string, number>;
+/** Mục tiêu 12 tháng, khoá là "năm|nhóm|danh mục". */
+export type Targets = Record<string, number[]>;
+export const targetKey = (year: string, kind: Kind, category: string) => `${year}|${kind}|${category}`;
 
 export interface Data {
 	txs: Tx[];
 	categories: Categories;
-	budgets: Budgets;
+	targets: Targets;
 	/** Số dòng trong nhật ký không đọc được (thiếu ngày hoặc số tiền). */
 	skipped: number;
 }

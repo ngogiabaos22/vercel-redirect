@@ -3,7 +3,7 @@ import { allowedIds, botToken, getStore, isDemo } from './config.ts';
 import { UserError } from './store.ts';
 import { signToken, verifyToken } from './auth.ts';
 import { isDateTime } from './time.ts';
-import type { Categories, Entry } from './types.ts';
+import { type Categories, type Entry, KINDS, type Targets } from './types.ts';
 
 const COOKIE = 'phien';
 const SESSION_DAYS = 30;
@@ -46,14 +46,29 @@ export function api(methods: Methods, { open = false } = {}): NextApiHandler {
 	};
 }
 
+const MAX = 1e12;
+const isMoney = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 && v <= MAX;
+
 export function readEntry(v: any, categories: Categories): Entry {
 	const { at, note, amount, kind, category } = v ?? {};
-	if (kind !== 'thu' && kind !== 'chi') throw new UserError('Chọn thu hoặc chi.');
-	if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 1e12) throw new UserError('Số tiền phải lớn hơn 0.');
+	if (!KINDS.includes(kind)) throw new UserError('Chọn thu nhập, chi phí, trả nợ hoặc tiết kiệm.');
+	if (!isMoney(amount) || amount === 0) throw new UserError('Số tiền phải lớn hơn 0.');
 	if (!isDateTime(at)) throw new UserError('Ngày không hợp lệ.');
-	if (typeof note !== 'string' || note.length > 200) throw new UserError('Ghi chú dài tối đa 200 ký tự.');
-	if (!categories[kind as 'thu' | 'chi'].some((c) => c.name === category)) throw new UserError('Danh mục không có trong tab Cài đặt.');
+	if (typeof note !== 'string' || note.length > 200) throw new UserError('Nội dung dài tối đa 200 ký tự.');
+	if (!categories[kind as keyof Categories].some((c) => c.name === category)) throw new UserError('Danh mục không có trong tab Cài đặt.');
 	return { at, note: note.trim(), amount, kind, category };
+}
+
+export function readTargets(v: any): Targets {
+	const list = v && typeof v === 'object' && !Array.isArray(v) ? Object.entries(v) : [];
+	if (list.length > 590) throw new UserError('Quá nhiều dòng mục tiêu, hãy xoá bớt các năm cũ trong tab App_MucTieu.');
+	return Object.fromEntries(
+		list.map(([key, months]) => {
+			if (!/^20\d\d\|(thu|chi|no|tk)\|.{1,100}$/u.test(key) || !Array.isArray(months) || months.length !== 12 || !months.every(isMoney))
+				throw new UserError('Mục tiêu không hợp lệ.');
+			return [key, months];
+		}),
+	);
 }
 
 export const store = () => getStore();

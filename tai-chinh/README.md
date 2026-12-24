@@ -11,10 +11,24 @@ Google Sheet là nơi lưu duy nhất, không có cơ sở dữ liệu khác.
 | Tab | App dùng thế nào |
 | --- | --- |
 | `Sheet1` | Đọc và ghi nhật ký, bắt đầu từ dòng dưới tiêu đề `THỜI GIAN` (cột A đến E). Không đụng phần tổng hợp phía trên. |
-| `Cài đặt` | Chỉ đọc danh mục thu `D5:E9` và danh mục chi `D13:E21`. Đổi danh mục ở đây thì bot và web đổi theo. |
-| `App_NganSach` | App tự tạo khi bạn lưu ngân sách lần đầu. |
+| `Cài đặt` | Chỉ đọc danh mục: thu nhập `D5:E9`, chi phí `D13:E21`, trả nợ `J5:K9`, tiết kiệm `J13:K21`. Đổi danh mục ở đây thì bot và web đổi theo. |
+| `App_NoTietKiem` | App tự tạo khi bạn ghi khoản trả nợ hoặc tiết kiệm đầu tiên. |
+| `App_MucTieu` | App tự tạo khi bạn lưu mục tiêu lần đầu. Mỗi dòng là một danh mục với 12 tháng, sửa tay trong sheet cũng được. |
 
-Các tab báo cáo cũ (`Dữ liệu`, `Mục tiêu`, `Báo cáo tháng`, `Báo cáo năm`…) không bị sửa. Chúng chỉ tính năm 2024. Trả nợ và tiết kiệm chưa có trong app.
+Các tab báo cáo cũ (`Dữ liệu`, `Mục tiêu`, `Báo cáo tháng`, `Báo cáo năm`…) không bị sửa và app cũng không lấy số từ đó.
+
+## Bốn màn hình
+
+Bạn nhập tay hai thứ: các khoản phát sinh và mục tiêu. Còn lại app tự tính.
+
+| Màn hình | Có gì |
+| --- | --- |
+| Tháng | Tổng bốn nhóm, tiền chưa phân bổ, bảng mục tiêu, thực tế, chênh lệch theo danh mục, chi cộng dồn theo ngày |
+| Nhập liệu | Form nhập thu nhập, chi phí, trả nợ, tiết kiệm. Bấm vào một khoản để sửa hoặc xoá |
+| Năm | Như màn hình Tháng nhưng tính cả năm, kèm biểu đồ 12 tháng |
+| Mục tiêu | Nhập mục tiêu và ngân sách cho một tháng, đến hết năm hoặc cả 12 tháng |
+
+Chưa phân bổ = thu nhập trừ chi phí, trả nợ và tiết kiệm.
 
 ## Cài đặt
 
@@ -56,10 +70,12 @@ Nếu không chạy trên Vercel, thêm `APP_URL` là địa chỉ của app.
 | `đổ xăng 70` | Chi 70.000đ, Xăng xe |
 | `lương 9tr4` | Thu 9.400.000đ, Lương |
 | `+500k bán đồ cũ` | Thu 500.000đ, Thu nhập khác |
+| `tiết kiệm mua nhà 1tr` | Tiết kiệm 1.000.000đ, Mua nhà |
+| `trả nợ thẻ tín dụng 900k` | Trả nợ 900.000đ, Thẻ tín dụng |
 | `hôm qua ăn nhậu 230k` | Chi, ghi vào ngày hôm qua |
 | `15/12 tiền điện 330k` | Chi, ghi vào ngày 15/12 |
 
-Nhiều dòng là nhiều khoản. Ghi chú từng dùng sẽ được xếp vào danh mục của lần gần nhất, nên bấm **Đổi danh mục** một lần là bot nhớ.
+Nhiều dòng là nhiều khoản. Ghi chú từng dùng sẽ được xếp vào danh mục của lần gần nhất, nên bấm **Đổi danh mục** hoặc **Đổi nhóm** một lần là bot nhớ.
 
 Lệnh: `/homnay`, `/thang`, `/thang 11/2024`, `/gannhat`, `/web`.
 

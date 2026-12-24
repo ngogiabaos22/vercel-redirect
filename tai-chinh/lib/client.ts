@@ -1,4 +1,4 @@
-import type { Budgets, Data, Entry, Tx } from './types.ts';
+import type { Data, Entry, Targets, Tx } from './types.ts';
 
 export class ApiError extends Error {
 	status: number;
@@ -38,7 +38,7 @@ export const loadData = () => call<Data>('GET', '/api/data');
 export const addTxs = (entries: Entry[]) => call<Tx[]>('POST', '/api/tx', { entries });
 export const updateTx = (id: string, entry: Entry) => call<Tx>('PATCH', '/api/tx', { id, entry });
 export const removeTx = (id: string) => call<Tx>('DELETE', '/api/tx', { id });
-export const saveBudgets = (budgets: Budgets) => call<Budgets>('PUT', '/api/budget', { budgets });
+export const saveTargets = (targets: Targets) => call<Targets>('PUT', '/api/targets', { targets });
 
 export async function signOut() {
 	await call('DELETE', '/api/login');

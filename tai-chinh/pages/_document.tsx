@@ -5,7 +5,7 @@ export default function Document() {
 		<Html lang="vi">
 			<Head>
 				<meta name="robots" content="noindex" />
-				<meta name="theme-color" content="#0a4f66" />
+				<meta name="theme-color" content="#0c2f4c" />
 				<link rel="icon" href="/icon.svg" type="image/svg+xml" />
 			</Head>
 			<body>

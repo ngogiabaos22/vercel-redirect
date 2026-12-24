@@ -1,4 +1,4 @@
-import type { Budgets, Data, Entry, Tx } from './types.ts';
+import type { Data, Entry, Kind, Targets, Tx } from './types.ts';
 import { toSerial } from './time.ts';
 
 export interface Store {
@@ -7,7 +7,7 @@ export interface Store {
 	add(entries: Entry[]): Promise<Tx[]>;
 	update(id: string, entry: Entry): Promise<Tx>;
 	remove(id: string): Promise<Tx>;
-	saveBudgets(budgets: Budgets): Promise<void>;
+	saveTargets(targets: Targets): Promise<void>;
 }
 
 /** Lỗi có thể hiện nguyên văn cho người dùng. */
@@ -22,6 +22,11 @@ export class UserError extends Error {
 export const notFound = () =>
 	new UserError('Không tìm thấy giao dịch này, có thể nó đã bị sửa hoặc xoá trong sheet.', 404);
 
+/** Thu chi nằm trong nhật ký cũ của bạn, trả nợ và tiết kiệm nằm trong một tab riêng cùng kiểu cột. */
+export type Log = 'so' | 'quy';
+export const LOG_KINDS: Record<Log, [Kind, Kind]> = { so: ['thu', 'chi'], quy: ['no', 'tk'] };
+export const logOf = (kind: Kind): Log => (kind === 'thu' || kind === 'chi' ? 'so' : 'quy');
+
 function hash(s: string): string {
 	let h = 0x811c9dc5;
 	for (const ch of s) h = Math.imul(h ^ ch.codePointAt(0)!, 0x01000193) >>> 0;
@@ -32,8 +37,8 @@ function hash(s: string): string {
  * ID suy ra từ nội dung dòng (giờ, số tiền, ghi chú) chứ không từ số dòng, nên vẫn trỏ đúng
  * khi bạn xoá hoặc sắp xếp lại sheet bằng tay. Đổi danh mục hay đổi thu/chi không làm đổi ID.
  */
-export const baseId = (e: Pick<Entry, 'at' | 'amount' | 'note'>) =>
-	`${Math.round(toSerial(e.at) * 86400).toString(36)}-${e.amount.toString(36)}-${hash(e.note)}`;
+export const baseId = (e: Pick<Entry, 'at' | 'amount' | 'note' | 'kind'>) =>
+	`${logOf(e.kind) === 'quy' ? 'q.' : ''}${Math.round(toSerial(e.at) * 86400).toString(36)}-${e.amount.toString(36)}-${hash(e.note)}`;
 
 /** Các dòng giống hệt nhau được đánh số thêm để không trùng ID. */
 export function withIds<T extends Entry>(entries: T[]): (T & { id: string })[] {

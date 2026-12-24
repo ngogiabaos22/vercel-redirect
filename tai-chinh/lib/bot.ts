@@ -3,10 +3,10 @@ import { UserError, notFound } from './store.ts';
 import { signToken } from './auth.ts';
 import { compact, vnd } from './money.ts';
 import { guessCategory, parseText } from './parse.ts';
-import { byCategory, previousSpending, sum, within } from './stats.ts';
+import { dailyAllowance, lines, previousSpending, sum, targetOf, unallocated, within } from './stats.ts';
 import { addMonths, dayLabel, fromEpoch, monthLabel, nowVN } from './time.ts';
 import { type Keyboard, edit, esc, send, tg } from './telegram.ts';
-import type { Data, Tx } from './types.ts';
+import { type Data, KINDS, KIND_NAME, type Tx } from './types.ts';
 
 export const COMMANDS = [
 	{ command: 'homnay', description: 'Chi tiêu hôm nay' },
@@ -24,6 +24,8 @@ const HELP = `Nhắn như nói chuyện, tôi ghi vào Google Sheet:
 <code>+500k bán đồ cũ</code> (dấu + là khoản thu)
 <code>hôm qua ăn nhậu 230k</code>
 <code>15/12 tiền điện 330k</code>
+<code>tiết kiệm mua nhà 1tr</code>
+<code>trả nợ thẻ tín dụng 900k</code>
 
 Nhắn nhiều dòng để ghi nhiều khoản một lượt.
 
@@ -33,7 +35,7 @@ const amountOf = (t: Tx) => `${t.kind === 'thu' ? '+' : '−'}${vnd(t.amount)}`;
 
 function budgetNote(t: Tx, data: Data, now: string): string {
 	const month = t.at.slice(0, 7);
-	const budget = data.budgets[t.category];
+	const budget = targetOf(data, 'chi', t.category, month);
 	if (t.kind !== 'chi' || !budget || month !== now.slice(0, 7)) return '';
 	const others = within(data.txs, month).filter((x) => x.kind === 'chi' && x.category === t.category && x.id !== t.id);
 	const used = others.reduce((s, x) => s + x.amount, t.amount);
@@ -46,13 +48,13 @@ function card(t: Tx, data: Data, now: string, guessed = false): { text: string; 
 	const date = t.at.slice(0, 10) === now.slice(0, 10) ? '' : `\nNgày ${dayLabel(t.at)}`;
 	return {
 		text:
-			`<b>${amountOf(t)}</b>  ${esc(t.note || 'không ghi chú')}\n${t.kind === 'thu' ? 'Thu' : 'Chi'} · ${esc(t.category)}${date}` +
+			`<b>${amountOf(t)}</b>  ${esc(t.note || 'không ghi chú')}\n${KIND_NAME[t.kind]} · ${esc(t.category)}${date}` +
 			(guessed ? '\nSố không có đơn vị nên tôi hiểu là nghìn đồng.' : '') +
 			budgetNote(t, data, now),
 		keyboard: [
 			[
 				{ text: 'Đổi danh mục', callback_data: `c:${t.id}` },
-				{ text: t.kind === 'thu' ? 'Là khoản chi' : 'Là khoản thu', callback_data: `k:${t.id}` },
+				{ text: 'Đổi nhóm', callback_data: `k:${t.id}` },
 				{ text: 'Xoá', callback_data: `x:${t.id}` },
 			],
 		],
@@ -80,18 +82,25 @@ function monthReport(data: Data, month: string, now: string): string {
 	const chi = sum(txs, 'chi');
 	const prev = previousSpending(data.txs, month, now);
 	const diff = chi - prev.amount;
-	const lines = byCategory(txs, 'chi', data.budgets)
-		.filter((c) => c.amount)
-		.map((c) => `${esc(c.name)}: ${vnd(c.amount)}${c.budget ? ` / ${compact(c.budget)}${c.amount > c.budget ? ' ⚠️' : ''}` : ''}`);
+	const no = sum(txs, 'no');
+	const tk = sum(txs, 'tk');
+	const daily = month === now.slice(0, 7) ? dailyAllowance(data, now) : null;
+	const list = lines(data, 'chi', month)
+		.filter((c) => c.actual)
+		.sort((a, b) => b.actual - a.actual)
+		.map((c) => `${esc(c.name)}: ${vnd(c.actual)}${c.target ? ` / ${compact(c.target)}${c.diff < 0 ? ' ⚠️' : ''}` : ''}`);
 	return [
 		`<b>Tháng ${monthLabel(month)}</b>`,
 		`Thu ${vnd(thu)}`,
 		`Chi ${vnd(chi)}`,
-		`Còn lại <b>${vnd(thu - chi)}</b>`,
+		...(no ? [`Trả nợ ${vnd(no)}`] : []),
+		...(tk ? [`Tiết kiệm ${vnd(tk)}`] : []),
+		`Chưa phân bổ <b>${vnd(unallocated(txs))}</b>`,
+		...(daily === null ? [] : [daily > 0 ? `Mỗi ngày còn chi được ${vnd(daily)}` : 'Đã dùng hết ngân sách chi tháng này ⚠️']),
 		...(prev.amount && diff
 			? [`Chi ${diff > 0 ? 'nhiều' : 'ít'} hơn ${prev.partial ? 'cùng kỳ ' : ''}tháng trước ${vnd(Math.abs(diff))}`]
 			: []),
-		...(lines.length ? ['', ...lines] : []),
+		...(list.length ? ['', ...list] : []),
 	].join('\n');
 }
 
@@ -113,8 +122,7 @@ async function onCommand(chat: number, userId: number, text: string) {
 		case 'homnay': {
 			const txs = within((await getStore().load()).txs, now.slice(0, 10));
 			if (!txs.length) return send(chat, 'Hôm nay chưa ghi khoản nào.');
-			const thu = sum(txs, 'thu');
-			return send(chat, [`<b>Hôm nay chi ${vnd(sum(txs, 'chi'))}</b>${thu ? `, thu ${vnd(thu)}` : ''}`, '', ...txs.map((t) => `${amountOf(t)}  ${esc(t.note || t.category)}`)].join('\n').slice(0, 4000));
+			return send(chat, [`<b>Hôm nay chi ${vnd(sum(txs, 'chi'))}</b>${(['thu', 'no', 'tk'] as const).map((k) => (sum(txs, k) ? `, ${KIND_NAME[k].toLowerCase()} ${vnd(sum(txs, k))}` : '')).join('')}`, '', ...txs.map((t) => `${amountOf(t)}  ${esc(t.note || t.category)}`)].join('\n').slice(0, 4000));
 		}
 		case 'thang': {
 			const month = monthArg(arg, now);
@@ -183,8 +191,15 @@ async function onButton(chat: number, messageId: number, payload: string) {
 		if (!category) throw new UserError('Danh mục đã thay đổi, bấm "Đổi danh mục" lại nhé.');
 		t = await store.update(id, { ...t, category });
 	}
+	if (action === 'k' && !index) {
+		return edit(chat, messageId, card(t, data, now).text, [
+			KINDS.flatMap((k, i) => (k === t!.kind ? [] : [{ text: KIND_NAME[k], callback_data: `k:${id}:${i}` }])),
+			[{ text: 'Quay lại', callback_data: `b:${id}` }],
+		]);
+	}
 	if (action === 'k') {
-		const kind = t.kind === 'thu' ? 'chi' : 'thu';
+		const kind = KINDS[Number(index)];
+		if (!kind) throw new UserError('Bấm "Đổi nhóm" lại nhé.');
 		t = await store.update(id, { ...t, kind, category: guessCategory(t.note, kind, data.categories, data.txs) });
 	}
 	const c = card(t, { ...data, txs: data.txs.map((x) => (x.id === id ? t! : x)) }, now);

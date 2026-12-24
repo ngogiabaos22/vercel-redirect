@@ -1,4 +1,4 @@
-import type { Budgets, Categories, Data, Entry, Tx } from './types.ts';
+import { type Categories, type Data, type Entry, type Kind, type Targets, type Tx, targetKey } from './types.ts';
 import { type Store, baseId, notFound, withIds } from './store.ts';
 import { addMonths, daysInMonth, nowVN } from './time.ts';
 
@@ -7,6 +7,8 @@ const categories: Categories = {
 	chi: ['Chi phí hằng ngày', 'Thuê nhà', 'Ăn uống', 'Học tập', 'Bảo hiểm', 'Internet/ điện thoại', 'Giải trí', 'Xăng xe', 'Chi phí khác'].map(
 		(name) => ({ name, main: name !== 'Giải trí' }),
 	),
+	no: ['Trả ngân hàng', 'Thẻ tín dụng', 'Nợ khác'].map((name) => ({ name, main: true })),
+	tk: ['Quỹ khẩn cấp', 'Nghỉ hưu', 'Kỳ nghỉ', 'Giáo dục', 'Mua nhà', 'Tiết kiệm khác'].map((name) => ({ name, main: true })),
 };
 
 /** Dữ liệu bịa để xem thử giao diện (npm run demo). Không đọc hay ghi sheet thật. */
@@ -15,7 +17,7 @@ function sample(): Entry[] {
 	const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 	const out: Entry[] = [];
 	const now = nowVN();
-	const push = (month: string, day: number, hour: number, note: string, amount: number, category: string, kind: 'thu' | 'chi' = 'chi') => {
+	const push = (month: string, day: number, hour: number, note: string, amount: number, category: string, kind: Kind = 'chi') => {
 		const at = `${month}-${String(Math.min(day, daysInMonth(month))).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(Math.floor(rnd() * 60)).padStart(2, '0')}:00`;
 		if (at <= now) out.push({ at, note, amount, kind, category });
 	};
@@ -24,6 +26,10 @@ function sample(): Entry[] {
 		const m = addMonths(now.slice(0, 7), -i);
 		push(m, 5, 9, 'lương', 12_000_000, 'Lương', 'thu');
 		if (rnd() > 0.45) push(m, 19, 20, 'làm web', Math.round(2 + rnd() * 5) * 1_000_000, 'Lương freelancer', 'thu');
+		push(m, 6, 9, 'góp hằng tháng', 1_500_000, 'Quỹ khẩn cấp', 'tk');
+		push(m, 6, 10, 'góp hằng tháng', 500_000 + (i % 3) * 250_000, 'Mua nhà', 'tk');
+		if (i > 2) push(m, 10, 9, 'thanh toán thẻ', 900_000, 'Thẻ tín dụng', 'no');
+		push(m, 10, 10, 'trả góp', 600_000, 'Trả ngân hàng', 'no');
 		push(m, 2, 8, 'thuê trọ', 2_500_000, 'Thuê nhà');
 		push(m, 11, 19, 'tiền điện', Math.round(280 + rnd() * 160) * 1000, 'Thuê nhà');
 		push(m, 8, 10, 'cước wifi', 220_000, 'Internet/ điện thoại');
@@ -40,15 +46,27 @@ function sample(): Entry[] {
 	return out;
 }
 
+function sampleTargets(): Targets {
+	const year = Number(nowVN().slice(0, 4));
+	const plan: [Kind, string, number][] = [
+		['thu', 'Lương', 12_000_000], ['thu', 'Lương freelancer', 3_000_000],
+		['chi', 'Thuê nhà', 3_000_000], ['chi', 'Ăn uống', 2_000_000], ['chi', 'Học tập', 500_000], ['chi', 'Internet/ điện thoại', 250_000],
+		['chi', 'Giải trí', 300_000], ['chi', 'Xăng xe', 300_000], ['chi', 'Chi phí khác', 500_000],
+		['no', 'Trả ngân hàng', 600_000], ['no', 'Thẻ tín dụng', 900_000],
+		['tk', 'Quỹ khẩn cấp', 1_500_000], ['tk', 'Mua nhà', 1_000_000],
+	];
+	return Object.fromEntries([year - 1, year].flatMap((y) => plan.map(([k, c, v]) => [targetKey(String(y), k, c), new Array<number>(12).fill(v)])));
+}
+
 export class MemoryStore implements Store {
 	private entries: Entry[];
-	private budgets: Budgets;
-	constructor(entries = sample(), budgets: Budgets = { 'Thuê nhà': 3_000_000, 'Ăn uống': 2_000_000, 'Xăng xe': 300_000, 'Giải trí': 400_000 }) {
-		this.entries = entries;
-		this.budgets = budgets;
+	private targets: Targets;
+	constructor(entries?: Entry[]) {
+		this.entries = entries ?? sample();
+		this.targets = entries ? {} : sampleTargets();
 	}
 	async load(): Promise<Data> {
-		return { txs: withIds(this.entries), categories, budgets: { ...this.budgets }, skipped: 0 };
+		return { txs: withIds(this.entries), categories, targets: this.targets, skipped: 0 };
 	}
 	async add(entries: Entry[]): Promise<Tx[]> {
 		const ids = new Set(this.entries.map(baseId));
@@ -67,7 +85,7 @@ export class MemoryStore implements Store {
 	async remove(id: string): Promise<Tx> {
 		return { ...this.entries.splice(this.index(id), 1)[0], id };
 	}
-	async saveBudgets(budgets: Budgets) {
-		this.budgets = budgets;
+	async saveTargets(targets: Targets) {
+		this.targets = targets;
 	}
 }

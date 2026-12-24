@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { createHmac, generateKeyPairSync } from 'node:crypto';
 import { signToken, verifyInitData, verifyToken } from '../lib/auth.ts';
 import { handleUpdate } from '../lib/bot.ts';
+import { readEntry, readTargets } from '../lib/http.ts';
+import { cumulative, dailyAllowance, lines, sum, total, unallocated, within } from '../lib/stats.ts';
 import { fromSerial, toSerial } from '../lib/time.ts';
 
 // Giả lập Google Sheets và Telegram ngay ở tầng HTTP: phần còn lại chạy code thật.
@@ -52,7 +54,8 @@ globalThis.fetch = (async (input: any, init: any) => {
 				if (!tabs[tab]) return {};
 				const rows = tabs[tab].rows;
 				const pick: Record<string, Cell[][]> = {
-					'A1:E': rows, 'D5:E9': rows.slice(0, 2), 'D13:E21': rows.slice(2), 'A2:B60': rows.slice(1),
+					'A1:E': rows, 'D5:E9': rows.slice(0, 2), 'D13:E21': rows.slice(2), 'A2:O600': rows.slice(1),
+					'J5:K9': [['Thẻ tín dụng', true], ['Nợ khác', true], ['', false]], 'J13:K21': [['Quỹ khẩn cấp', true], ['Mua nhà', true], ['Tiết kiệm khác', true]],
 				};
 				return { values: pick[cells] };
 			}),
@@ -118,7 +121,7 @@ test('ghi chú dạng công thức chỉ là chữ', async () => {
 	assert.equal(writes[0].appendCells.rows[0].values[1].userEnteredValue.stringValue, '=IMPORTXML("http://x")');
 });
 
-test('nút đổi danh mục, thu/chi, xoá', async () => {
+test('nút đổi danh mục, đổi nhóm, xoá', async () => {
 	await say('cắt tóc 70k');
 	assert.equal(lastRow()[4], 'Chi phí khác');
 	const [change, flip, del] = [button(0), button(1), button(2)];
@@ -128,6 +131,8 @@ test('nút đổi danh mục, thu/chi, xoá', async () => {
 	await press(kb[1][0].callback_data);
 	assert.equal(lastRow()[4], 'Giải trí');
 	await press(flip);
+	assert.deepEqual(sent.findLast((s) => s.method === 'editMessageText')!.body.reply_markup.inline_keyboard[0].map((b: any) => b.text), ['Thu nhập', 'Trả nợ', 'Tiết kiệm']);
+	await press(`${flip}:0`);
 	assert.deepEqual(lastRow().slice(2), [70000, '', 'Thu nhập khác']);
 	const n = tabs.Sheet1.rows.length;
 	await press(del);
@@ -148,14 +153,74 @@ test('xoá đúng dòng dù sheet bị chèn thêm dòng', async () => {
 	assert.ok(tabs.Sheet1.rows.some((r) => r[1] === 'nước'));
 });
 
-test('ngân sách nằm ở tab riêng và có cảnh báo', async () => {
-	await getStore().saveBudgets({ 'Ăn uống': 100000, 'Thuê nhà': 5 });
-	await getStore().saveBudgets({ 'Ăn uống': 100000 });
-	assert.deepEqual((await getStore().load()).budgets, { 'Ăn uống': 100000 });
+const twelve = (v: number) => new Array<number>(12).fill(v);
+
+test('mục tiêu nhập tay nằm ở tab riêng và có cảnh báo', async () => {
+	const old = JSON.stringify([tabs.Sheet1, tabs['Cài đặt']]);
+	await getStore().saveTargets({ '2026|chi|Ăn uống': twelve(100000), '2026|chi|Thuê nhà': twelve(5) });
+	const t = { '2026|chi|Ăn uống': twelve(100000), '2026|tk|Mua nhà': [...twelve(0).slice(1), 7] };
+	await getStore().saveTargets(t);
+	assert.deepEqual((await getStore().load()).targets, t);
+	assert.deepEqual(tabs.App_MucTieu.rows[0].slice(0, 4), ['Năm', 'Nhóm', 'Danh mục', 'Tháng 01']);
+	assert.equal(JSON.stringify([tabs.Sheet1, tabs['Cài đặt']]), old, 'không đụng vào tab cũ');
 	await say('ăn tối 85k');
 	assert.match(sent.at(-1)!.body.text, /đã dùng 85%/);
 	await say('ăn khuya 20k');
 	assert.match(sent.at(-1)!.body.text, /vượt ngân sách tháng 5\.000đ/);
+});
+
+test('trả nợ và tiết kiệm nằm ở tab riêng, không tính là chi', async () => {
+	const n = tabs.Sheet1.rows.length;
+	await say('trả nợ thẻ tín dụng 900k\ntiết kiệm mua nhà 1tr\nlương 10tr\ntiền nhà 2tr');
+	assert.equal(tabs.Sheet1.rows.length, n + 2);
+	assert.deepEqual(tabs.App_NoTietKiem.rows.map((r) => r.slice(2)), [['TRẢ NỢ', 'TIẾT KIỆM', 'DANH MỤC'], [900000, '', 'Thẻ tín dụng'], ['', 1000000, 'Mua nhà']]);
+	const data = await getStore().load();
+	const dec = within(data.txs, '2026-12');
+	assert.equal(sum(dec, 'chi'), 2000000);
+	assert.equal(unallocated(dec), 6100000);
+});
+
+test('đổi nhóm thì chuyển đúng tab, không mất và không nhân đôi', async () => {
+	await say('mua vàng 3tr');
+	const n = tabs.Sheet1.rows.length;
+	const id = button(0).slice(2);
+	await press(`k:${id}:3`);
+	assert.equal(tabs.Sheet1.rows.length, n - 1);
+	assert.equal(lastRow()[1], 'thiếu ngày');
+	assert.deepEqual(tabs.App_NoTietKiem.rows[1].slice(1), ['mua vàng', '', 3000000, 'Tiết kiệm khác']);
+	const moved = sent.findLast((s) => s.method === 'editMessageText')!.body.reply_markup.inline_keyboard[0];
+	for (const b of moved) assert.ok(Buffer.byteLength(b.callback_data) <= 64);
+	await press(`${moved[1].callback_data}:1`);
+	assert.equal(tabs.Sheet1.rows.length, n);
+	assert.equal(tabs.App_NoTietKiem.rows.length, 1);
+});
+
+test('thống kê: chênh lệch, cộng dồn, số còn chi mỗi ngày', () => {
+	const at = (d: string) => `2026-12-${d}T08:00:00`;
+	const tx = (kind: any, category: string, amount: number, d = '02') => ({ id: d + category, at: at(d), note: '', amount, kind, category });
+	const data = {
+		txs: [tx('thu', 'Lương', 9_400_000), tx('chi', 'Ăn uống', 1_500_000), tx('chi', 'Đã xoá', 500_000, '05')],
+		categories: { thu: [{ name: 'Lương', main: true }], chi: [{ name: 'Ăn uống', main: true }], no: [], tk: [] },
+		targets: { '2026|thu|Lương': twelve(10_000_000), '2026|chi|Ăn uống': twelve(3_000_000) },
+		skipped: 0,
+	};
+	assert.deepEqual(total(data, 'thu', '2026-12'), { target: 10_000_000, actual: 9_400_000, diff: -600_000, percent: 94 });
+	assert.deepEqual(lines(data, 'chi', '2026-12').map((l) => [l.name, l.diff]), [['Ăn uống', 1_500_000], ['Đã xoá', -500_000]]);
+	assert.equal(total(data, 'thu', '2026').target, 120_000_000);
+	const run = cumulative(data.txs, '2026-12', at('06'));
+	assert.deepEqual(run.slice(0, 7), [0, 1_500_000, 1_500_000, 1_500_000, 2_000_000, 2_000_000, null]);
+	assert.equal(dailyAllowance(data, at('22')), 100_000);
+	assert.equal(total(data, 'tk', '2026-12').percent, null);
+});
+
+test('API từ chối mục tiêu và giao dịch sai', () => {
+	assert.throws(() => readTargets({ '2026|chi|A': [1, 2] }));
+	assert.throws(() => readTargets({ '2026|xx|A': twelve(1) }));
+	assert.throws(() => readTargets({ '2026|chi|A': twelve(-1) }));
+	const cats = { thu: [], chi: [{ name: 'A', main: true }], no: [], tk: [] };
+	const e = { at: '2026-12-01T08:00:00', note: '', amount: 5, kind: 'chi', category: 'A' };
+	assert.deepEqual(readEntry(e, cats), e);
+	for (const bad of [{ kind: 'tk' }, { kind: 'toString' }, { amount: 0 }, { amount: 1.5 }, { at: '2026-02-30T08:00:00' }]) assert.throws(() => readEntry({ ...e, ...bad }, cats));
 });
 
 test('người lạ và nhóm chat không chạm được vào sheet', async () => {

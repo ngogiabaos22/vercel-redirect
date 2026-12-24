@@ -90,6 +90,8 @@ function takeDate(text: string, now: string): { at: string; rest: string } {
 	return { at: now, rest: text };
 }
 
+const DEBT = ['trả nợ', 'trả góp', 'trả ngân hàng', 'trả thẻ', 'thẻ tín dụng'];
+const SAVING = ['tiết kiệm', 'để dành', 'góp quỹ', 'bỏ quỹ'];
 const INCOME = ['lương', 'thưởng', 'hoàn', 'hoàn tiền', 'lãi', 'cổ tức', 'nhận', 'bán', 'mmo', 'freelance', 'freelancer'];
 
 // Chỉ dùng khi tên danh mục có thật trong tab "Cài đặt".
@@ -98,6 +100,11 @@ const RULES: Record<string, string[]> = {
 	'Lương freelancer': ['freelance', 'freelancer', 'lương freelancer'],
 	'MMO': ['mmo', 'adsense', 'affiliate', 'hoa hồng'],
 	'Thu đầu tư': ['lãi', 'cổ tức', 'đầu tư', 'cổ phiếu'],
+	'Trả ngân hàng': ['ngân hàng', 'trả góp'],
+	'Thẻ tín dụng': ['thẻ', 'trả thẻ'],
+	'Quỹ khẩn cấp': ['khẩn cấp', 'dự phòng'],
+	'Kỳ nghỉ': ['du lịch'],
+	'Mua nhà': ['nhà'],
 	'Thuê nhà': ['trọ', 'thuê nhà', 'tiền nhà', 'thuê trọ', 'đóng trọ', 'tiền điện', 'tiền nước', 'điện nước'],
 	'Ăn uống': ['ăn', 'uống', 'cơm', 'phở', 'bún', 'cafe', 'cà phê', 'cf', 'coffee', 'trà', 'trà sữa', 'bia', 'nhậu', 'lẩu', 'bánh', 'đi chợ', 'siêu thị'],
 	'Học tập': ['học', 'học phí', 'khoá học', 'khóa học', 'sách'],
@@ -163,7 +170,8 @@ export function parseLine(line: string, ctx: Context): Parsed | null {
 		sign === '+' ? 'thu'
 		: sign === '-' ? 'chi'
 		: word ? (word[1].toLowerCase() as Kind)
-		: remembered(key, ctx.history)?.kind ?? (longestKeyword(key, INCOME) ? 'thu' : 'chi');
+		: (remembered(key, ctx.history)?.kind ??
+			(longestKeyword(key, DEBT) ? 'no' : longestKeyword(key, SAVING) ? 'tk' : longestKeyword(key, INCOME) ? 'thu' : 'chi'));
 
 	return {
 		at,

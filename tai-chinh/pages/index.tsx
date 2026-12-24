@@ -1,24 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BudgetView } from '../components/BudgetView.tsx';
-import { CategoryBars } from '../components/CategoryBars.tsx';
-import { Composer } from '../components/Composer.tsx';
-import { DayBars } from '../components/DayBars.tsx';
 import { EditDialog } from '../components/EditDialog.tsx';
+import { EntryForm } from '../components/EntryForm.tsx';
+import { MonthReport } from '../components/MonthReport.tsx';
+import { type Draft, TargetView } from '../components/TargetView.tsx';
 import { TxList } from '../components/TxList.tsx';
 import { YearView } from '../components/YearView.tsx';
-import { ApiError, addTxs, loadData, removeTx, saveBudgets, signIn, signOut, updateTx } from '../lib/client.ts';
-import { byCategory, byDay, essentialShare, previousSpending, sum, within } from '../lib/stats.ts';
+import { ApiError, addTxs, loadData, removeTx, saveTargets, signIn, signOut, updateTx } from '../lib/client.ts';
+import { sum, within } from '../lib/stats.ts';
 import { vnd } from '../lib/money.ts';
 import { addMonths, monthLabel, nowVN } from '../lib/time.ts';
-import type { Data, Tx } from '../lib/types.ts';
+import { type Data, KINDS, KIND_NAME, type Kind, type Tx } from '../lib/types.ts';
 
-type Tab = 'thang' | 'so' | 'nam' | 'ngansach';
+type Tab = 'thang' | 'nhap' | 'nam' | 'muctieu';
 const TABS: [Tab, string][] = [
 	['thang', 'Tháng'],
-	['so', 'Giao dịch'],
+	['nhap', 'Nhập liệu'],
 	['nam', 'Năm'],
-	['ngansach', 'Ngân sách'],
+	['muctieu', 'Mục tiêu'],
 ];
 const PAGE = 100;
 
@@ -28,11 +27,12 @@ export default function Home() {
 	const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null);
 	const [tab, setTab] = useState<Tab>('thang');
 	const [month, setMonth] = useState('');
-	const [day, setDay] = useState<number | null>(null);
 	const [query, setQuery] = useState('');
-	const [category, setCategory] = useState('');
+	/** "nhóm|danh mục", danh mục rỗng là cả nhóm */
+	const [filter, setFilter] = useState('');
 	const [limit, setLimit] = useState(PAGE);
 	const [editing, setEditing] = useState<Tx | null>(null);
+	const [drafts, setDrafts] = useState<Record<string, Draft>>({});
 
 	const load = useCallback(async () => {
 		try {
@@ -87,195 +87,161 @@ export default function Home() {
 
 	const now = nowVN();
 	const thisMonth = now.slice(0, 7);
-	const go = (m: string) => {
-		setMonth(m);
-		setDay(null);
-		setLimit(PAGE);
-	};
 	const yearMode = tab === 'nam';
 	const year = month.slice(0, 4);
-	const txs = within(data.txs, yearMode ? year : month);
-	const thu = sum(txs, 'thu');
-	const chi = sum(txs, 'chi');
-	const previous = previousSpending(data.txs, month, now);
-	const diff = chi - previous.amount;
-	const share = essentialShare(txs, data.categories);
+	// Mục tiêu thì đặt trước được tới hết năm sau, còn báo cáo dừng ở tháng này
+	const lastMonth = tab === 'muctieu' ? `${Number(thisMonth.slice(0, 4)) + 1}-12` : thisMonth;
+	const clamp = (m: string, last: string) => (m > last ? last : m);
+	const go = (m: string) => {
+		setMonth(clamp(m, lastMonth));
+		setLimit(PAGE);
+	};
+	const open = (t: Tab) => {
+		setTab(t);
+		if (t !== 'muctieu') setMonth(clamp(month, thisMonth));
+	};
+	const pick = (kind: Kind, category: string) => {
+		setFilter(`${kind}|${category}`);
+		setQuery('');
+		open('nhap');
+	};
+
 	const latest = data.txs.reduce((m, t) => (t.at > m ? t.at : m), '').slice(0, 7);
-	const categoryLines = byCategory(txs, 'chi', data.budgets);
-
-	const newest = (list: Tx[]) => [...list].sort((a, b) => b.at.localeCompare(a.at));
-	const dayTxs = day ? txs.filter((t) => Number(t.at.slice(8, 10)) === day) : txs;
+	const period = yearMode ? year : month;
+	const txs = within(data.txs, period);
 	const q = query.trim().toLowerCase();
-	const found = newest(q ? data.txs : txs).filter(
-		(t) => (!category || t.category === category) && (!q || `${t.note} ${t.category}`.toLowerCase().includes(q)),
-	);
-
-	const composer = <Composer data={data} onAdd={(entries) => change(() => addTxs(entries), entries.length > 1 ? `Đã ghi ${entries.length} khoản` : 'Đã ghi vào sheet')} />;
+	const [kind, category] = filter ? [filter.slice(0, filter.indexOf('|')), filter.slice(filter.indexOf('|') + 1)] : ['', ''];
+	const found = (q ? data.txs : txs)
+		.filter((t) => (!kind || t.kind === kind) && (!category || t.category === category) && (!q || `${t.note} ${t.category}`.toLowerCase().includes(q)))
+		.sort((a, b) => b.at.localeCompare(a.at));
 
 	return (
-		<>
-			<header className="band">
-				<div className="wrap">
-					<nav className="tabs" aria-label="Mục">
-						{TABS.map(([id, label]) => (
-							<button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
-								{label}
-							</button>
-						))}
-					</nav>
-
-					{tab !== 'ngansach' && (
-						<div className="period">
-							<button type="button" aria-label={yearMode ? 'Năm trước' : 'Tháng trước'} onClick={() => go(addMonths(month, yearMode ? -12 : -1))}>
-								‹
-							</button>
-							<h1>{yearMode ? `Năm ${year}` : `Tháng ${monthLabel(month)}`}</h1>
-							<button
-								type="button"
-								aria-label={yearMode ? 'Năm sau' : 'Tháng sau'}
-								disabled={yearMode ? year >= now.slice(0, 4) : month >= thisMonth}
-								onClick={() => {
-									const next = addMonths(month, yearMode ? 12 : 1);
-									go(next > thisMonth ? thisMonth : next);
-								}}
-							>
-								›
-							</button>
-						</div>
-					)}
-
-					{(tab === 'thang' || tab === 'nam') && (
-						<div className="figures">
-							<div className="hero">
-								<span>{thu - chi < 0 ? 'Chi vượt thu' : 'Còn lại'}</span>
-								<strong>{vnd(Math.abs(thu - chi))}</strong>
-							</div>
-							<dl>
-								<div>
-									<dt>Thu</dt>
-									<dd>{vnd(thu)}</dd>
-								</div>
-								<div>
-									<dt>Chi</dt>
-									<dd>{vnd(chi)}</dd>
-								</div>
-							</dl>
-						</div>
-					)}
-
-					{(tab === 'thang' || tab === 'so') && composer}
-					{tab === 'thang' && (
-						<DayBars month={month} days={byDay(txs, month, 'chi')} today={now.slice(0, 10)} selected={day} onSelect={setDay} />
-					)}
-				</div>
+		<div className="app">
+			<header className="top">
+				<nav className="wrap tabs" aria-label="Mục">
+					{TABS.map(([id, label]) => (
+						<button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => open(id)}>
+							{label}
+						</button>
+					))}
+				</nav>
 			</header>
 
 			<main className="wrap">
-				{tab !== 'ngansach' && !txs.length && !(tab === 'so' && q) && (
-					<section className="empty">
-						<h2>{yearMode ? `Năm ${year}` : `Tháng ${monthLabel(month)}`} chưa có giao dịch nào</h2>
-						{latest ? (
-							<button type="button" className="primary" onClick={() => go(latest)}>
-								Xem tháng {monthLabel(latest)}
+				<div className="period">
+					<button type="button" aria-label={yearMode ? 'Năm trước' : 'Tháng trước'} onClick={() => go(addMonths(month, yearMode ? -12 : -1))}>
+						‹
+					</button>
+					<h1>{yearMode ? `Năm ${year}` : `Tháng ${monthLabel(month)}`}</h1>
+					<button
+						type="button"
+						aria-label={yearMode ? 'Năm sau' : 'Tháng sau'}
+						disabled={yearMode ? year >= lastMonth.slice(0, 4) : month >= lastMonth}
+						onClick={() => go(addMonths(month, yearMode ? 12 : 1))}
+					>
+						›
+					</button>
+					{(tab === 'thang' || yearMode) && (
+						<button type="button" className="primary add" onClick={() => open('nhap')}>
+							Nhập<span> khoản mới</span>
+						</button>
+					)}
+				</div>
+
+				{(tab === 'thang' || yearMode) && !txs.length && (
+					<p className="notice">
+						{yearMode ? `Năm ${year}` : `Tháng ${monthLabel(month)}`} chưa ghi khoản nào.{' '}
+						{latest && !latest.startsWith(period) && (
+							<button type="button" className="link" onClick={() => go(latest)}>
+								Xem {yearMode ? `năm ${latest.slice(0, 4)}` : `tháng ${monthLabel(latest)}`}
 							</button>
-						) : (
-							<p>Gõ “ăn trưa 30k” ở ô phía trên hoặc nhắn cho bot để ghi khoản đầu tiên.</p>
 						)}
-					</section>
+					</p>
 				)}
 
-				{tab === 'thang' && txs.length > 0 && (
-					<div className="two">
+				{tab === 'thang' && <MonthReport data={data} month={month} now={now} onPick={pick} onTarget={() => open('muctieu')} />}
+
+				{tab === 'nhap' && (
+					<>
+						<EntryForm
+							data={data}
+							onAdd={async (entry) => {
+								const ok = await change(() => addTxs([entry]), 'Đã ghi vào sheet');
+								if (ok) go(entry.at.slice(0, 7)); // ghi cho tháng khác thì mở tháng đó để thấy khoản vừa ghi
+								return ok;
+							}}
+						/>
 						<section className="card">
-							<h2>Chi vào đâu</h2>
-							{(previous.amount > 0 || share !== null) && (
-								<p className="muted">
-									{previous.amount > 0 && diff !== 0 && (
-										<>
-											{diff > 0 ? 'Nhiều' : 'Ít'} hơn {previous.partial ? 'cùng kỳ ' : ''}tháng trước {vnd(Math.abs(diff))}.{' '}
-										</>
-									)}
-									{share !== null && <>{Math.round(share * 100)}% là khoản cần thiết.</>}
-								</p>
-							)}
-							{categoryLines.length ? (
-								<CategoryBars
-									lines={categoryLines}
-									onPick={(name) => {
-										setCategory(name);
-										setQuery('');
-										setTab('so');
-									}}
-								/>
-							) : (
-								<p className="muted">Tháng này chưa có khoản chi.</p>
-							)}
-						</section>
-						<section className="card">
-							<div className="head">
-								<h2>{day ? `Ngày ${day}/${Number(month.slice(5))}` : 'Mới ghi'}</h2>
-								<button
-									type="button"
-									className="quiet"
-									onClick={() => {
-										if (day) return setDay(null);
-										setCategory('');
-										setQuery('');
-										setTab('so');
+							<div className="filters">
+								<select
+									id="filter"
+									aria-label="Lọc theo nhóm và danh mục"
+									value={filter}
+									onChange={(e) => {
+										setFilter(e.target.value);
+										setLimit(PAGE);
 									}}
 								>
-									{day ? 'Bỏ chọn ngày' : 'Xem tất cả'}
-								</button>
+									<option value="">Mọi nhóm</option>
+									{KINDS.map((k) => (
+										<optgroup key={k} label={KIND_NAME[k]}>
+											<option value={`${k}|`}>Tất cả {KIND_NAME[k].toLowerCase()}</option>
+											{[...new Set([...data.categories[k].map((c) => c.name), ...(kind === k && category ? [category] : [])])].map((n) => (
+												<option key={n} value={`${k}|${n}`}>
+													{n}
+												</option>
+											))}
+										</optgroup>
+									))}
+								</select>
+								<input id="search" type="search" aria-label="Tìm giao dịch" placeholder="Tìm trong mọi tháng" value={query} onChange={(e) => setQuery(e.target.value)} />
 							</div>
-							{dayTxs.length ? (
-								<TxList txs={newest(dayTxs).slice(0, day ? undefined : 10)} onEdit={setEditing} />
-							) : (
-								<p className="muted">Ngày này không có giao dịch.</p>
+							<p className="muted">
+								{found.length ? `${found.length} giao dịch` : q || filter ? 'Không có giao dịch nào khớp' : 'Tháng này chưa ghi khoản nào'}
+								{KINDS.filter((k) => sum(found, k) > 0).map((k) => `, ${KIND_NAME[k].toLowerCase()} ${vnd(sum(found, k))}`)}
+							</p>
+							<TxList txs={found.slice(0, limit)} onEdit={setEditing} />
+							{found.length > limit && (
+								<button type="button" onClick={() => setLimit(limit + PAGE)}>
+									Xem thêm {Math.min(PAGE, found.length - limit)} khoản
+								</button>
 							)}
 						</section>
-					</div>
+					</>
 				)}
 
-				{tab === 'so' && (txs.length > 0 || q) && (
-					<section className="card">
-						<div className="filters">
-							<input id="search" type="search" aria-label="Tìm giao dịch" placeholder="Tìm trong mọi tháng" value={query} onChange={(e) => setQuery(e.target.value)} />
-							<select id="filter" aria-label="Lọc danh mục" value={category} onChange={(e) => setCategory(e.target.value)}>
-								<option value="">Mọi danh mục</option>
-								{[...new Set([...data.categories.chi, ...data.categories.thu].map((c) => c.name).concat(category || []))].map((n) => (
-									<option key={n}>{n}</option>
-								))}
-							</select>
-						</div>
-						<p className="muted">
-							{found.length} giao dịch{sum(found, 'thu') > 0 && `, thu ${vnd(sum(found, 'thu'))}`}
-							{sum(found, 'chi') > 0 && `, chi ${vnd(sum(found, 'chi'))}`}
-						</p>
-						<TxList txs={found.slice(0, limit)} onEdit={setEditing} />
-						{found.length > limit && (
-							<button type="button" onClick={() => setLimit(limit + PAGE)}>
-								Xem thêm {Math.min(PAGE, found.length - limit)} khoản
-							</button>
-						)}
-					</section>
-				)}
-
-				{tab === 'nam' && (
+				{yearMode && (
 					<YearView
-						txs={data.txs}
+						data={data}
 						year={year}
+						onPick={(k, c) => {
+							// Danh sách chỉ xem theo tháng, nên mở tháng gần nhất trong năm có danh mục này
+							setMonth(data.txs.reduce((m, t) => (t.kind === k && t.category === c && t.at.startsWith(year) && t.at.slice(0, 7) > m ? t.at.slice(0, 7) : m), `${year}-01`));
+							setFilter(`${k}|${c}`);
+							setQuery('');
+							setTab('nhap');
+						}}
+						onTarget={() => open('muctieu')}
 						onMonth={(m) => {
-							go(m > thisMonth ? thisMonth : m);
+							go(m);
 							setTab('thang');
 						}}
 					/>
 				)}
-				{tab === 'ngansach' && (
-					<BudgetView data={data} month={thisMonth} onSave={(b) => change(() => saveBudgets(b), 'Đã lưu ngân sách')} />
+
+				{tab === 'muctieu' && (
+					<TargetView
+						key={month}
+						data={data}
+						month={month}
+						draft={drafts[month] ?? {}}
+						onDraft={(d) => setDrafts((all) => ({ ...all, [month]: d }))}
+						onSave={(t) => change(() => saveTargets(t), 'Đã lưu mục tiêu')}
+					/>
 				)}
 
 				<footer>
-					{data.skipped > 0 && <p>{data.skipped} dòng trong Sheet1 không tính vào đây vì thiếu ngày hoặc số tiền.</p>}
+					{data.skipped > 0 && <p>{data.skipped} dòng trong sheet không tính vào đây vì thiếu ngày hoặc số tiền.</p>}
 					<button
 						type="button"
 						className="quiet"
@@ -297,7 +263,7 @@ export default function Home() {
 				<EditDialog
 					key={editing.id}
 					tx={editing}
-					categories={data.categories}
+					data={data}
 					onClose={() => setEditing(null)}
 					onSave={async (entry) => {
 						const ok = await change(() => updateTx(editing.id, entry), 'Đã lưu');
@@ -316,7 +282,7 @@ export default function Home() {
 					{toast.text}
 				</div>
 			)}
-		</>
+		</div>
 	);
 }
 
