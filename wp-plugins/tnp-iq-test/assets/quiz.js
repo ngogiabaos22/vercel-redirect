@@ -53,7 +53,7 @@
 					api: c.api, test: c.test || '', token: d.token, questions: d.questions, limit: d.timeLimit,
 					kind: d.kind || 'iq', needsAge: d.needsAge !== false, showTimer: d.showTimer !== false,
 					task: d.task || null, unlocked: false,
-					layout: d.layout === 'list' && d.kind !== 'holland' && d.kind !== 'disc' ? 'list' : 'step', multi: !!d.multi, full: !!d.full, flags: {},
+					layout: d.layout === 'list' ? 'list' : 'step', multi: !!d.multi, full: !!d.full, flags: {},
 					answers: {}, index: 0, startedAt: Date.now(), finishedAt: null, stage: 'quiz',
 					qt: {}, qEnter: Date.now(), ev: {}, dotsOpen: false
 				};
@@ -144,10 +144,31 @@
 		return body;
 	}
 
+	// Holland, DISC: thẻ màu và biểu tượng theo nhóm trong dải câu / từng câu (cách hoạt động giữ như cũ).
+	var HOL = {
+		R: ['🔧', 'Kỹ thuật'], I: ['🔬', 'Nghiên cứu'], A: ['🎨', 'Nghệ thuật'],
+		S: ['🤝', 'Xã hội'], E: ['🚀', 'Quản lý'], C: ['📋', 'Nghiệp vụ']
+	};
+	function holOptsHtml(st, q) {
+		var role = st.multi ? 'checkbox' : 'radio';
+		var h = '<div class="tnp-opts is-list is-hol' + (st.multi ? ' is-multi' : '') + '" role="' + (st.multi ? 'group' : 'radiogroup') + '" aria-label="' + (st.multi ? 'Chọn một hoặc nhiều đáp án' : 'Chọn đáp án') + '">';
+		q.options.forEach(function (o, i) {
+			var GR = st.kind === 'disc' ? DISC_G : HOL, pre = st.kind === 'disc' ? ' gd-' : ' g-';
+			var sel = isPicked(st, q, o.key), g = GR[o.g] ? o.g : '', label = 'ABCDEFGH'.charAt(i);
+			h += '<button type="button" class="tnp-opt tnp-hopt' + (g ? pre + g : '') + (sel ? ' is-selected' : '') + '" data-q="' + esc(q.id) + '" data-key="' + esc(o.key) + '" role="' + role + '" aria-checked="' + sel + '">' +
+				'<span class="tnp-hico" aria-hidden="true">' + (g ? GR[g][0] : label) + '</span>' +
+				'<span class="tnp-htext">' + esc(o.text || '') + '</span>' +
+				'<span class="tnp-hchk" aria-hidden="true"></span>' +
+			'</button>';
+		});
+		return h + '</div>' + (st.multi ? '<p class="tnp-multi-hint">Có thể chọn nhiều đáp án.</p>' : '');
+	}
+
 	// Các đáp án của một câu. Có ảnh → lưới thẻ (2–4 cột tuỳ số đáp án); chỉ có chữ → danh sách.
 	function optsHtml(st, q) {
 		var nOpt = q.options.length;
 		var hasImg = q.options.some(function (o) { return o.img; });
+		if ((st.kind === 'holland' || st.kind === 'disc') && !hasImg) { return holOptsHtml(st, q); }
 		var shortText = q.options.every(function (o) { return (o.text || '').length <= 28; });
 		var cols = nOpt <= 4 ? nOpt : (nOpt <= 6 ? 3 : 4);
 		var layout = hasImg ? 'is-cards' : (shortText && nOpt > 2 && st.layout !== 'list' ? 'is-list is-2col' : 'is-list');
@@ -183,8 +204,8 @@
 	}
 
 	Quiz.prototype.renderQuestion = function () {
-		if (this.st.kind === 'holland' || this.st.kind === 'disc') { this.renderHol(); return; }
 		if (this.st.layout === 'list') { this.renderList(); return; }
+		if (this.st.kind === 'disc') { this.renderHol(); return; }
 		if (this.st.kind === 'mbti' && !this.st.multi) { if (q2(this.st)) { this.renderScale(); } else { this.renderBig(); } return; }
 		var self = this, st = this.st, q = st.questions[st.index], n = st.questions.length;
 
@@ -341,16 +362,10 @@
 		else { this.renderQuestion(); }
 	};
 
-	/* ---------- Holland (đề xuất A): mỗi màn một câu, thẻ màu theo nhóm sở thích ---------- */
-	/* DISC (đề xuất A) dùng chung khung này, chỉ khác nhóm, màu và câu gợi ý. */
-	var HOL = {
-		R: ['🔧', 'Kỹ thuật'], I: ['🔬', 'Nghiên cứu'], A: ['🎨', 'Nghệ thuật'],
-		S: ['🤝', 'Xã hội'], E: ['🚀', 'Quản lý'], C: ['📋', 'Nghiệp vụ']
-	};
+	/* ---------- DISC (đề xuất A): mỗi màn một câu, thẻ màu theo phong cách D / I / S / C ---------- */
 	var DISC_G = { D: ['🎯', 'Quyết đoán'], I: ['✨', 'Ảnh hưởng'], S: ['🤝', 'Kiên định'], C: ['📐', 'Tuân thủ'] };
-	function holGroups(st) { return st.kind === 'disc' ? DISC_G : HOL; }
 	function holHint(st, q) {
-		if (!st.multi) { return st.kind === 'disc' ? 'Chọn điều <b>giống bạn nhất</b> · tự sang câu sau' : 'Chọn điều đúng với bạn nhất'; }
+		if (!st.multi) { return 'Chọn điều <b>giống bạn nhất</b> · tự sang câu sau'; }
 		var a = picked(st, q) || [];
 		return 'Chọn <b>tất cả</b> điều đúng với bạn' + (a.length ? ' · đã chọn ' + a.length : '');
 	}
@@ -366,7 +381,7 @@
 
 	Quiz.prototype.renderHol = function () {
 		var self = this, st = this.st, q = st.questions[st.index], n = st.questions.length, last = st.index === n - 1;
-		var GR = holGroups(st), pre = st.kind === 'disc' ? ' gd-' : ' g-';
+		var GR = DISC_G, pre = ' gd-';
 		var opts = '<div class="tnp-hopts' + (st.multi ? '' : ' is-single') + '" role="' + (st.multi ? 'group' : 'radiogroup') + '" aria-label="Chọn đáp án">';
 		q.options.forEach(function (o, i) {
 			var sel = isPicked(st, q, o.key), g = GR[o.g] ? o.g : '', label = 'ABCDEFGH'.charAt(i);

@@ -323,7 +323,7 @@
 .tnp-iq .tnp-pop-btn:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
 @keyframes tnp-pop-in{from{opacity:0}to{opacity:1}}
 
-/* ---------- Holland (đề xuất A): mỗi màn một câu, thẻ màu theo nhóm sở thích ---------- */
+/* ---------- DISC (đề xuất A): mỗi màn một câu, thẻ màu theo phong cách D / I / S / C ---------- */
 .tnp-hol .tnp-bmain{justify-content:flex-start;gap:12px;padding:14px 0 18px}
 .tnp-hol .tnp-btitle{font-size:26px!important}
 .tnp-hol .tnp-bnav{position:sticky;bottom:0;z-index:5;background:rgba(255,255,255,.97);margin:0 -28px -28px;padding:14px 28px;border-radius:0 0 22px 22px;backdrop-filter:blur(6px)}
@@ -367,4 +367,15 @@
 	.tnp-hopt{padding:11px 12px;gap:12px}
 	.tnp-hico{flex-basis:40px;height:40px;font-size:20px}
 	.tnp-htext{font-size:14.5px}
+}
+
+/* Holland: thẻ màu trong dải câu lướt dọc */
+.tnp-iq .tnp-opts.is-hol{gap:10px}
+.tnp-iq .tnp-opts.is-hol .tnp-opt.tnp-hopt{min-height:0;padding:12px 14px;gap:14px;align-items:center;border:2px solid var(--bd);border-radius:16px;background:#fff;box-shadow:none}
+.tnp-iq .tnp-opts.is-hol .tnp-opt.tnp-hopt.is-selected{border-color:var(--c);background:var(--bg);box-shadow:none}
+.tnp-iq .tnp-opts.is-hol:not(.is-multi) .tnp-hchk{border-radius:50%}
+.tnp-iq .tnp-opts.is-hol:not(.is-multi) .tnp-hopt.is-selected .tnp-hchk{background:#fff;border-width:7px}
+.tnp-iq .tnp-opts.is-hol:not(.is-multi) .tnp-hopt.is-selected .tnp-hchk:after{display:none}
+@media (max-width:600px){
+	.tnp-iq .tnp-opts.is-hol .tnp-opt.tnp-hopt{padding:11px 12px;gap:12px}
 }
