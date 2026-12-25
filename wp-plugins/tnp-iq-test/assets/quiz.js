@@ -465,7 +465,7 @@
 		box.className = 'tnp-pop';
 		box.innerHTML =
 			'<div class="tnp-pop-box" role="alertdialog" aria-modal="true" aria-describedby="tnp-pop-d">' +
-				'<p id="tnp-pop-d">Bạn còn ' + miss.length + ' câu chưa trả lời. Vui lòng trả lời toàn bộ câu hỏi để xem kết quả.</p>' +
+				'<p id="tnp-pop-d">Bạn còn ' + miss.length + ' câu chưa trả lời. Vui lòng trả lời toàn bộ câu hỏi để nhận kết quả chính xác.</p>' +
 				'<div class="tnp-pop-acts">' +
 					'<button type="button" class="tnp-pop-btn is-close" data-pop="close">Đóng</button>' +
 					'<button type="button" class="tnp-pop-btn is-go" data-pop="go">Đến câu chưa làm</button>' +
@@ -793,7 +793,7 @@
 			self.showErr(msg);
 		};
 		btn.disabled = true;
-		btn.textContent = 'Đang tải nhiệm vụ…';
+		btn.textContent = 'Đang chấm điểm…';
 		this.showErr('');
 		(st.task.api ? checkTask(st.task) : Promise.resolve('task')).then(function (state) {
 			if (state === 'down') {
