@@ -322,3 +322,42 @@
 .tnp-iq .tnp-pop-btn.is-go:hover{opacity:.92}
 .tnp-iq .tnp-pop-btn:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
 @keyframes tnp-pop-in{from{opacity:0}to{opacity:1}}
+
+/* ---------- Holland (đề xuất A): mỗi màn một câu, thẻ màu theo nhóm sở thích ---------- */
+.tnp-hol .tnp-bmain{justify-content:flex-start;gap:12px;padding:14px 0 18px}
+.tnp-hol .tnp-btitle{font-size:26px!important}
+.tnp-hol .tnp-bnav{position:sticky;bottom:0;z-index:5;background:rgba(255,255,255,.97);margin:0 -28px -28px;padding:14px 28px;border-radius:0 0 22px 22px;backdrop-filter:blur(6px)}
+.tnp-modal-body .tnp-hol .tnp-bnav{bottom:-20px}
+.tnp-hhint{margin:6px 0 0!important;font-size:14px;color:var(--mu)}
+.tnp-hhint b{color:var(--p)}
+.tnp-hseg{display:flex;gap:3px}
+.tnp-hseg button{flex:1;height:6px;min-width:0;padding:0;border:0;border-radius:99px;background:#eef2ff;cursor:pointer}
+.tnp-hseg button.is-done{background:var(--p)}
+.tnp-hseg button.is-cur{background:#a5b4fc}
+.tnp-hopts{display:flex;flex-direction:column;gap:10px}
+.tnp-hopt{--c:#4f46e5;--bg:#eef2ff;display:flex;align-items:center;gap:14px;padding:12px 14px;background:#fff;border:2px solid var(--bd);border-radius:16px;color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s}
+.tnp-hopt:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+.tnp-hopt.g-A{--c:#be185d;--bg:#fdf2f8}
+.tnp-hopt.g-I{--c:#1d4ed8;--bg:#eff6ff}
+.tnp-hopt.g-E{--c:#c2410c;--bg:#fff7ed}
+.tnp-hopt.g-R{--c:#15803d;--bg:#f0fdf4}
+.tnp-hopt.g-S{--c:#a16207;--bg:#fefce8}
+.tnp-hopt.g-C{--c:#6d28d9;--bg:#f5f3ff}
+.tnp-hico{flex:0 0 42px;height:42px;border-radius:12px;background:var(--bg);color:var(--c);font-size:21px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tnp-htext{flex:1 1 auto;font-size:16px;line-height:1.45;font-weight:500}
+.tnp-hchk{flex:0 0 24px;height:24px;box-sizing:border-box;border:2px solid #cbd5e1;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center}
+.tnp-hopt.is-selected{border-color:var(--c);background:var(--bg)}
+.tnp-hopt.is-selected .tnp-htext{color:var(--c);font-weight:600}
+.tnp-hopt.is-selected .tnp-hchk{border-color:var(--c);background:var(--c)}
+.tnp-hopt.is-selected .tnp-hchk:after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.tnp-hopt .tnp-opt-img{width:64px;flex:0 0 64px}
+@media (hover:hover){.tnp-hopt:hover{border-color:var(--c)}}
+@media (max-width:600px){
+	.tnp-hol .tnp-bmain{padding:16px 0;gap:12px}
+	.tnp-hol .tnp-bnav{margin:0 -14px -18px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-radius:0 0 16px 16px}
+	.tnp-modal-body .tnp-hol .tnp-bnav{bottom:-10px}
+	.tnp-hol .tnp-btitle{font-size:22px!important}
+	.tnp-hopt{padding:11px 12px;gap:12px}
+	.tnp-hico{flex-basis:40px;height:40px;font-size:20px}
+	.tnp-htext{font-size:14.5px}
+}

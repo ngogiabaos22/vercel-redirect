@@ -249,7 +249,7 @@ class TNP_IQ_Rest {
 			'layout'    => TNP_IQ_Tests::layout_of( $test ),
 			'multi'     => TNP_IQ_Tests::multi_of( $test ),
 			'full'      => TNP_IQ_Tests::full_of( $test ),
-			'questions' => self::maybe_shuffle( array_map( array( 'TNP_IQ_Questions', 'public_data' ), $posts ), TNP_IQ_Tests::shuffle_of( $test ) ),
+			'questions' => self::maybe_shuffle( self::with_groups( array_map( array( 'TNP_IQ_Questions', 'public_data' ), $posts ), $kind ), TNP_IQ_Tests::shuffle_of( $test ) ),
 		) );
 	}
 
@@ -405,6 +405,22 @@ class TNP_IQ_Rest {
 		TNP_IQ_Results::bump( $test, 'results' );
 
 		return rest_ensure_response( array( 'kind' => $kind ) + $result );
+	}
+
+	/** Bài Holland: gửi kèm nhóm (R, I, A, S, E, C) của từng đáp án để tô màu và biểu tượng. Bài khác giữ nguyên. */
+	private static function with_groups( array $questions, $kind ) {
+		if ( 'holland' !== $kind ) {
+			return $questions;
+		}
+		foreach ( $questions as &$q ) {
+			$full = TNP_IQ_Questions::get( $q['id'] );
+			foreach ( $q['options'] as &$o ) {
+				$o['g'] = (string) ( $full['options'][ $o['key'] ]['dim'] ?? '' );
+			}
+			unset( $o );
+		}
+		unset( $q );
+		return $questions;
 	}
 
 	/** Xáo trộn thứ tự đáp án (giữ nguyên khoá gốc để máy chủ chấm đúng). */

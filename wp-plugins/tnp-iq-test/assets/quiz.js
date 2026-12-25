@@ -53,7 +53,7 @@
 					api: c.api, test: c.test || '', token: d.token, questions: d.questions, limit: d.timeLimit,
 					kind: d.kind || 'iq', needsAge: d.needsAge !== false, showTimer: d.showTimer !== false,
 					task: d.task || null, unlocked: false,
-					layout: d.layout === 'list' ? 'list' : 'step', multi: !!d.multi, full: !!d.full, flags: {},
+					layout: d.layout === 'list' && d.kind !== 'holland' ? 'list' : 'step', multi: !!d.multi, full: !!d.full, flags: {},
 					answers: {}, index: 0, startedAt: Date.now(), finishedAt: null, stage: 'quiz',
 					qt: {}, qEnter: Date.now(), ev: {}, dotsOpen: false
 				};
@@ -183,6 +183,7 @@
 	}
 
 	Quiz.prototype.renderQuestion = function () {
+		if (this.st.kind === 'holland') { this.renderHol(); return; }
 		if (this.st.layout === 'list') { this.renderList(); return; }
 		if (this.st.kind === 'mbti' && !this.st.multi) { if (q2(this.st)) { this.renderScale(); } else { this.renderBig(); } return; }
 		var self = this, st = this.st, q = st.questions[st.index], n = st.questions.length;
@@ -340,6 +341,84 @@
 		else { this.renderQuestion(); }
 	};
 
+	/* ---------- Holland (đề xuất A): mỗi màn một câu, thẻ màu theo nhóm sở thích ---------- */
+	var HOL = {
+		R: ['🔧', 'Kỹ thuật'], I: ['🔬', 'Nghiên cứu'], A: ['🎨', 'Nghệ thuật'],
+		S: ['🤝', 'Xã hội'], E: ['🚀', 'Quản lý'], C: ['📋', 'Nghiệp vụ']
+	};
+	function holHint(st, q) {
+		if (!st.multi) { return 'Chọn điều đúng với bạn nhất'; }
+		var a = picked(st, q) || [];
+		return 'Chọn <b>tất cả</b> điều đúng với bạn' + (a.length ? ' · đã chọn ' + a.length : '');
+	}
+	function holProgress(st) {
+		var n = st.questions.length;
+		if (n > 40) { return '<div class="tnp-bar"><span style="width:' + Math.round(answeredCount(st) / n * 100) + '%"></span></div>'; }
+		var h = '<div class="tnp-hseg" aria-label="Chuyển câu">';
+		st.questions.forEach(function (qq, i) {
+			h += '<button type="button" class="' + (i === st.index ? 'is-cur' : (isAnswered(st, qq) ? 'is-done' : '')) + '" data-go="' + i + '" aria-label="Câu ' + (i + 1) + '"></button>';
+		});
+		return h + '</div>';
+	}
+
+	Quiz.prototype.renderHol = function () {
+		var self = this, st = this.st, q = st.questions[st.index], n = st.questions.length, last = st.index === n - 1;
+		var opts = '<div class="tnp-hopts" role="' + (st.multi ? 'group' : 'radiogroup') + '" aria-label="Chọn đáp án">';
+		q.options.forEach(function (o, i) {
+			var sel = isPicked(st, q, o.key), g = HOL[o.g] ? o.g : '', label = 'ABCDEFGH'.charAt(i);
+			opts += '<button type="button" class="tnp-hopt' + (g ? ' g-' + g : '') + (sel ? ' is-selected' : '') + '" data-key="' + esc(o.key) + '" role="' + (st.multi ? 'checkbox' : 'radio') + '" aria-checked="' + sel + '">' +
+				'<span class="tnp-hico" aria-hidden="true">' + (g ? HOL[g][0] : label) + '</span>' +
+				(o.img ? '<span class="tnp-opt-img"><img src="' + esc(o.img) + '" alt=""></span>' : '') +
+				'<span class="tnp-htext">' + esc(o.text || '') + '</span>' +
+				'<span class="tnp-hchk" aria-hidden="true"></span>' +
+			'</button>';
+		});
+		opts += '</div>';
+		this.html(
+			'<div class="tnp-card tnp-quiz tnp-big tnp-hol">' +
+				'<div class="tnp-btop"><span class="tnp-count">Câu <b>' + (st.index + 1) + '</b> / ' + n + '</span>' +
+					(st.showTimer ? '<span class="tnp-timer" title="Thời gian đã làm"></span>' : '') + '</div>' +
+				holProgress(st) +
+				'<div class="tnp-bmain">' +
+					'<div><h3 class="tnp-btitle">' + esc(q.prompt) + '</h3>' +
+					'<p class="tnp-hhint">' + holHint(st, q) + '</p></div>' +
+					bodyHtml(q) + opts +
+				'</div>' +
+				'<div class="tnp-nav tnp-bnav">' +
+					'<button type="button" class="tnp-btn tnp-btn-ghost" data-act="prev"' + (st.index === 0 ? ' disabled' : '') + '>← Trước</button>' +
+					(last ? '<button type="button" class="tnp-btn" data-act="finish">Nộp bài</button>'
+						: '<button type="button" class="tnp-btn" data-act="next">Câu tiếp →</button>') +
+				'</div>' +
+			'</div>'
+		);
+		this.root.querySelectorAll('.tnp-hopt').forEach(function (b) {
+			b.onclick = function () { self.pickHol(b.getAttribute('data-key')); };
+		});
+		this.root.querySelectorAll('[data-go]').forEach(function (b) {
+			b.onclick = function () { self.go(+b.getAttribute('data-go')); };
+		});
+		var on = function (act, fn) { var b = self.root.querySelector('[data-act="' + act + '"]'); if (b) { b.onclick = fn; } };
+		on('prev', function () { self.go(st.index - 1); });
+		on('next', function () { self.go(st.index + 1); });
+		on('finish', function () { self.confirmFinish(); });
+		this.bindKeys();
+		this.tick();
+	};
+
+	Quiz.prototype.pickHol = function (key) {
+		var self = this, st = this.st, q = st.questions[st.index], last = st.index === st.questions.length - 1;
+		var single = pick(st, q, key);
+		this.track();
+		this.root.querySelectorAll('.tnp-hopt').forEach(function (x) {
+			var on = isPicked(st, q, x.getAttribute('data-key'));
+			x.classList.toggle('is-selected', on);
+			x.setAttribute('aria-checked', on);
+		});
+		var hint = this.root.querySelector('.tnp-hhint');
+		if (hint) { hint.innerHTML = holHint(st, q); }
+		if (single && !last) { setTimeout(function () { if (self.st === st && st.stage === 'quiz' && st.questions[st.index] === q) { self.go(st.index + 1); } }, 350); }
+	};
+
 	/* ---------- MBTI, câu 2 đáp án: thang 5 mức (đề xuất C) ----------
 	 * Giá trị gửi lên: "A:2" rất giống A, "A:1" hơi giống A, "=" phân vân, "B:1", "B:2".
 	 * Máy chủ nhân điểm đáp án với mức (2 hoặc 1); phân vân không cộng cho bên nào. */
@@ -443,6 +522,11 @@
 			if (e.key === 'ArrowRight' && st.index < st.questions.length - 1) { e.preventDefault(); self.go(st.index + 1); return; }
 			if (e.key === 'ArrowLeft' && st.index > 0) { e.preventDefault(); self.go(st.index - 1); return; }
 			var q = st.questions[st.index];
+			if (self.root.querySelector('.tnp-hol')) {
+				var hi = 'ABCDEFGH'.indexOf(String(e.key || '').toUpperCase());
+				if (hi !== -1 && e.key.length === 1 && q && q.options[hi]) { e.preventDefault(); self.pickHol(q.options[hi].key); }
+				return;
+			}
 			if (self.root.querySelector('.tnp-scale')) {
 				var lv = '12345'.indexOf(e.key);
 				if (lv !== -1 && e.key.length === 1) { e.preventDefault(); self.pickScale(SCALE[lv].v(q)); }
