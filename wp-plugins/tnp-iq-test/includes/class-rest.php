@@ -407,9 +407,9 @@ class TNP_IQ_Rest {
 		return rest_ensure_response( array( 'kind' => $kind ) + $result );
 	}
 
-	/** Bài Holland: gửi kèm nhóm (R, I, A, S, E, C) của từng đáp án để tô màu và biểu tượng. Bài khác giữ nguyên. */
+	/** Bài Holland, DISC: gửi kèm nhóm (R, I, A, S, E, C / D, I, S, C) của từng đáp án để tô màu và biểu tượng. Bài khác giữ nguyên. */
 	private static function with_groups( array $questions, $kind ) {
-		if ( 'holland' !== $kind ) {
+		if ( 'holland' !== $kind && 'disc' !== $kind ) {
 			return $questions;
 		}
 		foreach ( $questions as &$q ) {
