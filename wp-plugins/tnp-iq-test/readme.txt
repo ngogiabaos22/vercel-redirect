@@ -1,7 +1,7 @@
 === TNP Trắc nghiệm (IQ, EQ, AQ, DISC, MBTI, Holland) ===
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 3.2.3
+Stable tag: 3.3.0
 
 Tạo bài test IQ, EQ, DISC, MBTI, Holland cho WordPress: quản trị câu hỏi, chấm điểm trên máy chủ, trang kết quả chi tiết cho từng loại, lưu và thống kê kết quả.
 
@@ -135,6 +135,9 @@ Bài Holland vẫn trình bày như cài đặt của bài (dải câu lướt d
 
 == Giao diện làm bài DISC ==
 Bài DISC vẫn trình bày theo cài đặt của bài. Dạng từng câu: mỗi màn một câu, thanh tiến độ chia vạch theo số câu (bấm vạch để chuyển câu). Dạng dải câu: lướt dọc như cũ, đáp án là thẻ màu. Đáp án tô màu theo phong cách được chấm: 🎯 Quyết đoán (D), ✨ Ảnh hưởng (I), 🤝 Kiên định (S), 📐 Tuân thủ (C). Chọn một đáp án là tự sang câu sau. Phím A–D để chọn, ← → để chuyển câu. Cách chấm điểm không đổi.
+
+== Giao diện làm bài EQ ==
+Bài EQ dạng từng câu: câu có đúng 5 đáp án chữ (ví dụ Hoàn toàn không đồng ý → Hoàn toàn đồng ý) hiện thành thang 5 vòng tròn, vòng to ở hai đầu, nhãn lấy từ chữ của đáp án đầu, giữa và cuối, kèm dòng "Bạn chọn: …". Thứ tự vòng theo khoá đáp án gốc A→E (kể cả khi bật xáo trộn). Chọn là tự sang câu sau; "Danh sách N câu" để nhảy câu; phím 1–5 hoặc A–E để chọn. Dạng dải câu, câu có ảnh hoặc số đáp án khác 5 giữ giao diện cũ. Cách chấm điểm không đổi.
 
 == Kết quả và thống kê ==
 Trắc nghiệm → Kết quả (trang "Thống kê" cũ đã gộp vào đây). Bộ lọc chung cho mọi tab: bài test, thiết bị, khoảng ngày (mặc định Hôm nay; Hôm nay, Hôm qua, 7 ngày, 30 ngày, Tất cả, Tháng này hoặc chọn Từ ngày / Đến ngày theo lịch), so sánh với kỳ trước cùng số ngày, và cách xử lý lượt làm quá nhanh (dưới 2 giây mỗi câu: ẩn khỏi số liệu, tính cả, hoặc chỉ xem những lượt này).

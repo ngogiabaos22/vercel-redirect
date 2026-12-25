@@ -206,6 +206,7 @@
 	Quiz.prototype.renderQuestion = function () {
 		if (this.st.layout === 'list') { this.renderList(); return; }
 		if (this.st.kind === 'disc') { this.renderHol(); return; }
+		if (this.st.kind === 'eq' && !this.st.multi && eqScaleOk(this.st.questions[this.st.index])) { this.renderEqScale(); return; }
 		if (this.st.kind === 'mbti' && !this.st.multi) { if (q2(this.st)) { this.renderScale(); } else { this.renderBig(); } return; }
 		var self = this, st = this.st, q = st.questions[st.index], n = st.questions.length;
 
@@ -438,6 +439,95 @@
 		if (single && !last) { setTimeout(function () { if (self.st === st && st.stage === 'quiz' && st.questions[st.index] === q) { self.go(st.index + 1); } }, 350); }
 	};
 
+	/* ---------- EQ (đề xuất B): câu 5 mức đồng ý hiện thành thang 5 vòng tròn ----------
+	 * Chỉ dạng từng câu, câu có đúng 5 đáp án chữ. Giá trị gửi lên vẫn là khoá đáp án như cũ. */
+	function eqScaleOk(q) { return !!q && q.options.length === 5 && !q.options.some(function (o) { return o.img; }); }
+	// Thứ tự thang theo khoá gốc A→E (không theo thứ tự đã xáo trộn).
+	function eqOrder(q) { return q.options.slice().sort(function (a, b) { return a.key < b.key ? -1 : (a.key > b.key ? 1 : 0); }); }
+	function eqChosen(q, cur) {
+		var o = q.options.filter(function (x) { return x.key === cur; })[0];
+		return o ? 'Bạn chọn: ' + esc(o.text || '') : '';
+	}
+
+	Quiz.prototype.renderEqScale = function () {
+		var self = this, st = this.st, q = st.questions[st.index], n = st.questions.length, last = st.index === n - 1;
+		var cur = picked(st, q), ord = eqOrder(q);
+		var dots = '';
+		st.questions.forEach(function (qq, i) {
+			dots += '<button type="button" class="tnp-dot' + (i === st.index ? ' is-current' : '') + (isAnswered(st, qq) ? ' is-done' : '') + '" data-go="' + i + '" aria-label="Câu ' + (i + 1) + '">' + (i + 1) + '</button>';
+		});
+		var btns = '';
+		ord.forEach(function (o, i) {
+			var on = cur === o.key;
+			btns += '<button type="button" class="tnp-eqb e' + (i + 1) + (on ? ' is-selected' : '') + '" data-key="' + esc(o.key) + '" role="radio" aria-checked="' + on + '" aria-label="' + esc(o.text || '') + '" title="' + esc(o.text || '') + ' (phím ' + (i + 1) + ')"></button>';
+		});
+		var chosen = eqChosen(q, cur);
+		this.html(
+			'<div class="tnp-card tnp-quiz tnp-big tnp-eqs">' +
+				'<div class="tnp-btop"><span class="tnp-count">Câu <b>' + (st.index + 1) + '</b> / ' + n + '</span>' +
+					'<span class="tnp-bdone">Đã trả lời <b>' + answeredCount(st) + '</b></span>' +
+					(st.showTimer ? '<span class="tnp-timer" title="Thời gian đã làm"></span>' : '') + '</div>' +
+				'<div class="tnp-bar"><span style="width:' + Math.round(answeredCount(st) / n * 100) + '%"></span></div>' +
+				'<div class="tnp-bmain">' +
+					'<h3 class="tnp-btitle tnp-eqtitle">' + esc(q.prompt) + '</h3>' +
+					bodyHtml(q) +
+					'<div class="tnp-eqscale" role="radiogroup" aria-label="Mức độ đồng ý">' +
+						'<div class="tnp-eqbtns">' + btns + '</div>' +
+						'<div class="tnp-eqlabels"><span class="is-l">' + esc(ord[0].text || '') + '</span><span>' + esc(ord[2].text || '') + '</span><span class="is-r">' + esc(ord[4].text || '') + '</span></div>' +
+					'</div>' +
+					'<p class="tnp-eqchosen"' + (chosen ? '' : ' hidden') + '>' + chosen + '</p>' +
+				'</div>' +
+				'<div class="tnp-bdots"' + (st.dotsOpen ? '' : ' hidden') + '><div class="tnp-dots">' + dots + '</div></div>' +
+				'<div class="tnp-nav tnp-bnav">' +
+					'<button type="button" class="tnp-btn tnp-btn-ghost" data-act="prev"' + (st.index === 0 ? ' disabled' : '') + '>← Câu trước</button>' +
+					'<button type="button" class="tnp-blist" data-act="list" aria-expanded="' + st.dotsOpen + '">Danh sách ' + n + ' câu</button>' +
+					(last ? '<button type="button" class="tnp-btn" data-act="finish">Nộp bài</button>'
+						: '<button type="button" class="tnp-btn" data-act="next">Câu tiếp →</button>') +
+				'</div>' +
+			'</div>'
+		);
+		this.root.querySelectorAll('.tnp-eqb').forEach(function (b) {
+			b.onclick = function () { self.pickEq(b.getAttribute('data-key')); };
+		});
+		this.root.querySelectorAll('[data-go]').forEach(function (b) {
+			b.onclick = function () { self.go(+b.getAttribute('data-go')); };
+		});
+		var on = function (act, fn) { var b = self.root.querySelector('[data-act="' + act + '"]'); if (b) { b.onclick = fn; } };
+		on('prev', function () { self.go(st.index - 1); });
+		on('next', function () { self.go(st.index + 1); });
+		on('finish', function () { self.confirmFinish(); });
+		on('list', function () {
+			st.dotsOpen = !st.dotsOpen;
+			var p = self.root.querySelector('.tnp-bdots');
+			p.hidden = !st.dotsOpen;
+			this.setAttribute('aria-expanded', st.dotsOpen);
+			var c = p.querySelector('.tnp-dot.is-current');
+			if (st.dotsOpen && c && c.scrollIntoView) { c.scrollIntoView({ block: 'nearest' }); }
+		});
+		this.bindKeys();
+		this.tick();
+	};
+
+	Quiz.prototype.pickEq = function (key) {
+		var self = this, st = this.st, q = st.questions[st.index], last = st.index === st.questions.length - 1;
+		pick(st, q, key);
+		this.track();
+		this.root.querySelectorAll('.tnp-eqb').forEach(function (x) {
+			var on = x.getAttribute('data-key') === key;
+			x.classList.toggle('is-selected', on);
+			x.setAttribute('aria-checked', on);
+		});
+		var c = this.root.querySelector('.tnp-eqchosen');
+		if (c) { c.innerHTML = eqChosen(q, key); c.hidden = false; }
+		var cur = this.root.querySelector('.tnp-dot.is-current');
+		if (cur) { cur.classList.add('is-done'); }
+		var dn = this.root.querySelector('.tnp-bdone b');
+		if (dn) { dn.textContent = answeredCount(st); }
+		var bar = this.root.querySelector('.tnp-bar span');
+		if (bar) { bar.style.width = Math.round(answeredCount(st) / st.questions.length * 100) + '%'; }
+		if (!last) { setTimeout(function () { if (self.st === st && st.stage === 'quiz' && st.questions[st.index] === q) { self.go(st.index + 1); } }, 350); }
+	};
+
 	/* ---------- MBTI, câu 2 đáp án: thang 5 mức (đề xuất C) ----------
 	 * Giá trị gửi lên: "A:2" rất giống A, "A:1" hơi giống A, "=" phân vân, "B:1", "B:2".
 	 * Máy chủ nhân điểm đáp án với mức (2 hoặc 1); phân vân không cộng cho bên nào. */
@@ -541,6 +631,12 @@
 			if (e.key === 'ArrowRight' && st.index < st.questions.length - 1) { e.preventDefault(); self.go(st.index + 1); return; }
 			if (e.key === 'ArrowLeft' && st.index > 0) { e.preventDefault(); self.go(st.index - 1); return; }
 			var q = st.questions[st.index];
+			if (self.root.querySelector('.tnp-eqs')) {
+				var eo = eqOrder(q), ei = '12345'.indexOf(e.key);
+				if (ei === -1) { ei = 'ABCDE'.indexOf(String(e.key || '').toUpperCase()); }
+				if (ei !== -1 && e.key.length === 1 && eo[ei]) { e.preventDefault(); self.pickEq(eo[ei].key); }
+				return;
+			}
 			if (self.root.querySelector('.tnp-hol')) {
 				var hi = 'ABCDEFGH'.indexOf(String(e.key || '').toUpperCase());
 				if (hi !== -1 && e.key.length === 1 && q && q.options[hi]) { e.preventDefault(); self.pickHol(q.options[hi].key); }
