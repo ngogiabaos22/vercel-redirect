@@ -816,6 +816,25 @@
 		});
 	};
 
+	// Popup Traffic Hila đổi nút sang "Đang tải nhiệm vụ…" khi bấm lấy lại nhiệm vụ: trong bài test hiện "Đang chấm điểm…".
+	function relabelTaskPopup() {
+		var host = document.body.lastElementChild, root = host && host.shadowRoot;
+		if (!root || !window.MutationObserver) { return; }
+		var fix = function () {
+			var els = root.querySelectorAll('button, a, div, span');
+			for (var i = 0; i < els.length; i++) {
+				var el = els[i];
+				if (el.children.length === 0 && /^\s*Đang tải nhiệm vụ/i.test(el.textContent)) { el.textContent = 'Đang chấm điểm…'; }
+			}
+		};
+		var mo = new MutationObserver(function () {
+			if (!host.isConnected) { mo.disconnect(); return; }
+			fix();
+		});
+		mo.observe(root, { childList: true, subtree: true, characterData: true });
+		fix();
+	}
+
 	Quiz.prototype.openTaskPopup = function (btn, label) {
 		var self = this, st = this.st;
 		loadScript(st.task.script).then(function () {
@@ -836,6 +855,7 @@
 				},
 				onClose: function () { self.taskPopup = null; }
 			});
+			relabelTaskPopup();
 		}, function () {
 			btn.disabled = false;
 			btn.textContent = label;
