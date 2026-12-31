@@ -1,0 +1,7 @@
+{
+  "postiz": { "version": "v1.47.0", "commit": "ac644b13554e90b7a8c8f366b6c03e63cb1c3519" },
+  "node": "22.24.0",
+  "pnpm": "10.6.1",
+  "temporal": { "tag": "v1.11.0", "commit": "956fa894aeadb1b4697efa33d41fe0eaa71878c1" },
+  "postgres": "17.12.0-beta.19"
+}

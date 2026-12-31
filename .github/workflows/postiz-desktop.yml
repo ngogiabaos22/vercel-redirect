@@ -1,0 +1,74 @@
+name: Postiz Desktop (Windows installer)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/kind-brahmagupta-pyx4dq']
+    paths: ['postiz-desktop/**', '.github/workflows/postiz-desktop.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postiz-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: postiz-desktop
+    env:
+      POSTIZ_WORK: D:\w
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 1.27.5
+          cache-dependency-path: postiz-desktop/kvserver/go.sum
+      - name: Tools
+        run: npm ci --no-audit --no-fund
+      - name: Build Postiz and its services
+        run: node scripts/build.mjs
+      - name: Test the services
+        run: node scripts/smoke.mjs build/bundle D:\smoke
+      - name: Make the installer
+        run: npx electron-builder --win nsis --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-untested
+          path: postiz-desktop/dist/*.exe
+          compression-level: 0
+          retention-days: 3
+
+      - name: Install
+        run: ./scripts/windows/install.ps1
+      - name: Use the installed app as a user with a Vietnamese name
+        run: ./scripts/windows/use.ps1
+      - name: Kill the app, nothing may stay behind, and it starts again
+        run: ./scripts/windows/crash.ps1
+      - name: Uninstall
+        run: ./scripts/windows/uninstall.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Postiz-Desktop-Setup
+          path: postiz-desktop/dist/*.exe
+          compression-level: 0
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-screenshots-and-logs
+          path: |
+            postiz-desktop/shots/
+            postiz-desktop/build/trace-warnings.txt
+            D:\smoke\logs\
+            D:\killed\logs\
+            C:\ProgramData\PostizDesktop\*\logs\

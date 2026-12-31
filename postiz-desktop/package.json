@@ -1,0 +1,70 @@
+{
+  "name": "postiz-desktop",
+  "productName": "Postiz Desktop",
+  "version": "1.47.0",
+  "description": "Postiz for Windows: the social media scheduler with everything it needs in one installer",
+  "author": "Postiz Desktop",
+  "license": "AGPL-3.0",
+  "private": true,
+  "main": "app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "node scripts/build.mjs",
+    "dist": "electron-builder --win nsis --x64 --publish never",
+    "smoke": "node scripts/smoke.mjs build/bundle build/smoke-data"
+  },
+  "devDependencies": {
+    "@vercel/nft": "1.11.23",
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "desktop.postiz.app",
+    "productName": "Postiz Desktop",
+    "copyright": "Postiz © Gitroom, AGPL-3.0",
+    "electronVersion": "45.8.3",
+    "npmRebuild": false,
+    "asar": true,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build-resources"
+    },
+    "files": [
+      "app/**/*",
+      "!node_modules/**"
+    ],
+    "extraResources": [
+      {
+        "from": "build/bundle",
+        "to": "bundle",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "build/bundle/server/node_modules",
+        "to": "bundle/server/node_modules",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "electronLanguages": [
+      "vi",
+      "en-US"
+    ],
+    "win": {
+      "icon": "build-resources/icon.ico",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": true,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Postiz-Desktop-Setup-${version}.${ext}",
+      "shortcutName": "Postiz Desktop",
+      "include": "build-resources/installer.nsh"
+    }
+  }
+}

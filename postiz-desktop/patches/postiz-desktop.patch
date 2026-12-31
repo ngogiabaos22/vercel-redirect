@@ -1,0 +1,58 @@
+diff --git a/apps/frontend/next.config.js b/apps/frontend/next.config.js
+index 4980606..c329d25 100644
+--- a/apps/frontend/next.config.js
++++ b/apps/frontend/next.config.js
+@@ -1,8 +1,12 @@
+ // @ts-check
+ import { withSentryConfig } from '@sentry/nextjs';
++import { fileURLToPath } from 'node:url';
+ 
+ /** @type {import('next').NextConfig} */
+ const nextConfig = {
++  // Postiz Desktop: a self-contained server to put in the installer
++  output: 'standalone',
++  outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)),
+   experimental: {
+     proxyTimeout: 90_000,
+   },
+@@ -49,7 +53,7 @@ const nextConfig = {
+   },
+   reactStrictMode: false,
+   // Enable production sourcemaps for Sentry
+-  productionBrowserSourceMaps: true,
++  productionBrowserSourceMaps: false,
+ 
+   // Custom webpack config to ensure sourcemaps are generated properly
+   webpack: (config, { buildId, dev, isServer, defaultLoaders }) => {
+@@ -90,7 +94,7 @@ export default withSentryConfig(nextConfig, {
+ 
+   // Sourcemap configuration optimized for monorepo
+   sourcemaps: {
+-    disable: false,
++    disable: true,
+     // More comprehensive asset patterns for monorepo
+     assets: [
+       '.next/static/**/*.js',
+diff --git a/libraries/nestjs-libraries/src/temporal/temporal.module.ts b/libraries/nestjs-libraries/src/temporal/temporal.module.ts
+index 74a98f3..d9faa49 100644
+--- a/libraries/nestjs-libraries/src/temporal/temporal.module.ts
++++ b/libraries/nestjs-libraries/src/temporal/temporal.module.ts
+@@ -66,7 +66,17 @@ export const getTemporalModule = (
+                 // workflow thread + V8 isolate, sticky cache) on them.
+                 return {
+                   taskQueue,
+-                  ...(taskQueue === 'main' ? { workflowsPath: path! } : {}),
++                  ...(taskQueue === 'main'
++                    ? process.env.TEMPORAL_WORKFLOW_BUNDLE
++                      ? // Postiz Desktop: bundled at build time, so webpack
++                        // isn't needed on the user's PC
++                        {
++                          workflowBundle: {
++                            codePath: process.env.TEMPORAL_WORKFLOW_BUNDLE,
++                          },
++                        }
++                      : { workflowsPath: path! }
++                    : {}),
+                   activityClasses: activityClasses!,
+                   autoStart: true,
+                   workerOptions: {
