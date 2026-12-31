@@ -1,4 +1,5 @@
 // Preloaded (node -r) into every Postiz server that the desktop app starts.
+require('./title.cjs');
 const net = require('node:net');
 
 // Postiz listens on every network interface, which is right for a server but

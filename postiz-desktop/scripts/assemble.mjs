@@ -1,17 +1,19 @@
 // Puts everything the app runs into build/bundle, from a Postiz checkout that
-// is already built. usage: node scripts/assemble.mjs <postiz> <temporal> <kvserver> <postgres>
+// is already built. usage: node scripts/assemble.mjs <postiz> <temporal> <kvserver> <postgres> <node>
+// TARGET=win32 assembles for Windows on another platform
 import { createRequire } from 'node:module';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { nodeFileTrace } from '@vercel/nft';
 
-const [postiz, temporal, kvserver, postgres] = process.argv.slice(2).map((p) => path.resolve(p));
+const [postiz, temporal, kvserver, postgres, node] = process.argv.slice(2).map((p) => path.resolve(p));
 const here = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const bundle = path.join(here, 'build', 'bundle');
 const server = path.join(bundle, 'server');
-const exe = process.platform === 'win32' ? '.exe' : '';
+const target = process.env.TARGET || process.platform;
+const windows = target === 'win32';
+const exe = windows ? '.exe' : '';
 const require = createRequire(path.join(postiz, 'package.json'));
 
 fs.rmSync(bundle, { recursive: true, force: true });
@@ -95,11 +97,13 @@ for (const file of fileList) {
 }
 fs.writeFileSync(path.join(here, 'build', 'trace-warnings.txt'), [...warnings].map((w) => w.message.split('\n')[0]).join('\n'));
 
-// pnpm doesn't run this script. Without the engines Prisma would download them
-// on the user's PC, into a folder it may not write to
-execFileSync(process.execPath, [path.join(postiz, 'node_modules/@prisma/engines/dist/scripts/postinstall.js')], { stdio: 'inherit' });
-if (!fs.readdirSync(path.join(postiz, 'node_modules/@prisma/engines')).some((f) => f.startsWith('schema-engine-'))) {
-  throw new Error('no Prisma schema engine');
+// Without the engines Prisma would download them on the user's PC, into a
+// folder it may not write to
+const engines = path.join(postiz, 'node_modules/@prisma/engines');
+const foreign = (name) => /engine-/.test(name) && /windows/.test(name) !== windows;
+const present = fs.readdirSync(engines).filter((name) => !foreign(name));
+if (!present.some((name) => name.startsWith('schema-engine-')) || !present.some((name) => /query_engine-/.test(name))) {
+  throw new Error('no Prisma engines');
 }
 
 // What a trace can't see: files picked by name at run time
@@ -108,15 +112,19 @@ const modules = [
   'nestjs-temporal-core',
 ];
 for (const name of modules) {
-  copy(path.join(postiz, 'node_modules', name), path.join(server, 'node_modules', name), noExtras);
+  copy(path.join(postiz, 'node_modules', name), path.join(server, 'node_modules', name), (f) => noExtras(f) && !foreign(path.basename(f)));
 }
+for (const name of present.filter((name) => /query_engine-/.test(name))) {
+  fs.copyFileSync(path.join(engines, name), path.join(server, 'node_modules/.prisma/client', name));
+}
+fs.rmSync(path.join(server, 'node_modules/@img'), { recursive: true, force: true });
 for (const name of fs.readdirSync(path.join(postiz, 'node_modules/@img'))) {
-  if (!name.includes('musl')) {
+  if (name === 'colour' || (name.includes(`${target}-x64`) && !name.includes('musl'))) {
     copy(path.join(postiz, 'node_modules/@img', name), path.join(server, 'node_modules/@img', name), noExtras);
   }
 }
 const bridge = 'node_modules/@temporalio/core-bridge/releases';
-const triple = process.platform === 'win32' ? 'x86_64-pc-windows-msvc' : 'x86_64-unknown-linux-gnu';
+const triple = windows ? 'x86_64-pc-windows-msvc' : 'x86_64-unknown-linux-gnu';
 fs.rmSync(path.join(server, bridge), { recursive: true, force: true });
 copy(path.join(postiz, bridge, triple), path.join(server, bridge, triple));
 
@@ -135,9 +143,20 @@ fs.copyFileSync(path.join(postiz, 'LICENSE'), path.join(bundle, 'LICENSE-Postiz.
 console.log('runtime');
 copy(path.join(here, 'runtime'), path.join(bundle, 'runtime'));
 copy(postgres, path.join(bundle, 'postgres'));
-fs.copyFileSync(process.execPath, path.join(bundle, `node${exe}`));
+fs.copyFileSync(node, path.join(bundle, `node${exe}`));
 fs.copyFileSync(temporal, path.join(bundle, `temporal${exe}`));
 fs.copyFileSync(kvserver, path.join(bundle, `kvserver${exe}`));
+
+// Programs of other platforms are of no use there
+const elsewhere = windows
+  ? /(^|[-.@/\\])(linux|darwin|linuxmusl|musl|win32-ia32|win32-arm64|freebsd|android)([-.]|$)/
+  : /(^|[-.@/\\])(win32|darwin|linuxmusl|musl|freebsd|android)([-.]|$)/;
+for (const entry of fs.readdirSync(server, { recursive: true, withFileTypes: true })) {
+  const file = path.join(entry.parentPath, entry.name);
+  if (entry.isFile() && /\.(node|so|dylib|dll)$/.test(entry.name) && (foreign(entry.name) || elsewhere.test(path.relative(server, file)))) {
+    fs.rmSync(file);
+  }
+}
 
 let files = 0;
 let bytes = 0;

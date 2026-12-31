@@ -21,10 +21,13 @@ const check = (name, ok, detail = '') => {
 const env = { ...process.env, ...(dataDir ? { POSTIZ_DESKTOP_DATA: dataDir } : {}) };
 const app = await _electron.launch(
   executablePath
-    ? { executablePath, env, timeout: 120000 }
+    ? { executablePath, args: process.env.ELECTRON_ARGS?.split(',') ?? [], env, timeout: 120000 }
     : { args: [path.resolve(import.meta.dirname, '..'), '--no-sandbox'], executablePath: require('electron'), env, timeout: 60000 }
 );
 app.process().stderr.on('data', (d) => process.env.VERBOSE && process.stderr.write(d));
+// Pictures are for looking at, not a check: a hidden window can't be drawn
+const picture = (window, name) =>
+  window.screenshot({ path: path.join(shots, `${name}.png`), timeout: 10000 }).catch(() => console.log(`     no picture ${name}`));
 const windowAt = async (test, seconds) => {
   for (let i = 0; i < seconds * 4; i++) {
     const found = app.windows().find((w) => !w.isClosed() && test(w.url()));
@@ -40,13 +43,13 @@ try {
   dataDir = path.dirname(await app.evaluate(({ app: a }) => a.getPath('userData')));
   console.log(`     data in ${dataDir}`);
   const splash = await windowAt((url) => url.includes('splash'), 30);
-  await splash.screenshot({ path: path.join(shots, '1-splash.png') }).catch(() => {});
+  await picture(splash, '1-splash');
   const since = Date.now();
   const main = await windowAt((url) => url.startsWith('http://localhost'), 240);
   console.log(`     window after ${((Date.now() - since) / 1000).toFixed(1)}s`);
   main.setDefaultTimeout(60000);
   await main.waitForSelector('input[type=password], input[name=password]');
-  await main.screenshot({ path: path.join(shots, '2-sign-up.png') });
+  await picture(main, '2-sign-up');
 
   await main.fill('input[name=email]', 'ui@example.com');
   await main.fill('input[name=password]', 'Ui-smoke-1');
@@ -56,7 +59,7 @@ try {
   await main.waitForLoadState('load');
   await main.waitForTimeout(5000);
   check('signed up in the window', !main.url().includes('/auth'), main.url());
-  await main.screenshot({ path: path.join(shots, '3-calendar.png') });
+  await picture(main, '3-calendar');
 
   // what would open in the browser
   await app.evaluate(({ shell }) => {
@@ -77,7 +80,7 @@ try {
   await app.evaluate(({ app: a }) => a.emit('postiz:settings'));
   const settings = await windowAt((url) => url.includes('settings.html'), 20);
   await settings.waitForSelector('section');
-  await settings.screenshot({ path: path.join(shots, '4-settings.png') });
+  await picture(settings, '4-settings');
   check('settings list the channels', (await settings.locator('section').count()) > 20);
   await settings.getByLabel('App ID').first().fill('1234567890');
   await settings.click('#save');
@@ -100,7 +103,7 @@ try {
 } catch (error) {
   check('no exception', false, error.stack);
   for (const [i, window] of app.windows().entries()) {
-    await window.screenshot({ path: path.join(shots, `failed-${i}.png`) }).catch(() => {});
+    await picture(window, `failed-${i}`);
   }
 }
 const ended = new Promise((resolve) => app.process().once('exit', resolve));

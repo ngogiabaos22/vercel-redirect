@@ -49,6 +49,10 @@ const responds = (port, pathname, accept) =>
     req.once('error', () => resolve(false));
   });
 
+// Windows ends a program's children together with it, unless they are detached.
+// The supervisors have to live on for a moment, to shut the databases down
+const outlives = { detached: process.platform === 'win32' };
+
 class Services extends EventEmitter {
   constructor({ resources, dataDir, version }) {
     super();
@@ -126,6 +130,8 @@ class Services extends EventEmitter {
       NODE_ENV: 'production',
       IS_GENERAL: 'true',
       NEXT_TELEMETRY_DISABLED: '1',
+      // Prisma's, otherwise in the program folder, which is read-only
+      CACHE_DIR: path.join(this.dataDir, 'cache'),
       MAIN_URL: this.url,
       FRONTEND_URL: this.url,
       NEXT_PUBLIC_BACKEND_URL: `${this.url}/api`,
@@ -272,7 +278,7 @@ class Services extends EventEmitter {
         stop: { command: pgCtl, args: ['stop', '-D', data, '-m', 'fast', '-w', '-t', '25'] },
         detaches: true,
       }),
-    ]);
+    ], outlives);
     await this.until('postgres', () => canConnect(this.ports.postgres), 70);
   }
 
@@ -302,7 +308,7 @@ class Services extends EventEmitter {
           '--log-level', 'error',
         ],
       }),
-    ]);
+    ], outlives);
     await this.until('temporal', () => canConnect(this.ports.temporal), 60);
   }
 
@@ -316,7 +322,7 @@ class Services extends EventEmitter {
     await this.runToEnd(
       'database-schema',
       this.bin(`node${exe}`),
-      [this.bin('server', 'node_modules', 'prisma', 'build', 'index.js'), 'db', 'push', '--skip-generate', '--schema', schema],
+      ['-r', this.bin('runtime', 'title.cjs'), this.bin('server', 'node_modules', 'prisma', 'build', 'index.js'), 'db', 'push', '--skip-generate', '--schema', schema],
       {
         cwd: this.bin('server'),
         env: { ...this.environment(), CHECKPOINT_DISABLE: '1', PRISMA_HIDE_UPDATE_MESSAGE: '1' },

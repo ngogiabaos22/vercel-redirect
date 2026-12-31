@@ -64,7 +64,14 @@
       "deleteAppDataOnUninstall": false,
       "artifactName": "Postiz-Desktop-Setup-${version}.${ext}",
       "shortcutName": "Postiz Desktop",
-      "include": "build-resources/installer.nsh"
-    }
+      "include": "build-resources/installer.nsh",
+      "differentialPackage": false
+    },
+    "publish": null
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ngogiabaos22/vercel-redirect.git",
+    "directory": "postiz-desktop"
   }
 }
