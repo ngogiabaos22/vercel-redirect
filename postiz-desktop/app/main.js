@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { Services } = require('./services');
+const { Services, SESSION_SECONDS } = require('./services');
 const { groups, names } = require('./settings-schema');
 
 const windows = process.platform === 'win32';
@@ -113,6 +113,56 @@ const showSplash = async () => {
   await loaded;
 };
 
+// Signs the window in, unless it still is
+const signIn = async () => {
+  const { cookies } = main.webContents.session;
+  const [current] = await cookies.get({ url: services.url, name: 'auth' });
+  if (current && (await services.accepts(current.value))) {
+    return;
+  }
+  const value = await services.signIn();
+  await cookies.remove(services.url, 'auth');
+  await cookies.set({
+    url: services.url,
+    name: 'auth',
+    value,
+    secure: true,
+    httpOnly: true,
+    sameSite: 'lax',
+    expirationDate: Math.floor(Date.now() / 1000) + SESSION_SECONDS,
+  });
+};
+
+const openHome = async () => {
+  await signIn().catch((error) => console.error(error));
+  const welcome = services.newOwner ? '?onboarding=true' : '';
+  services.newOwner = false;
+  await main.loadURL(`${services.url}/launches${welcome}`).catch(() => {});
+};
+
+// Postiz shows its sign-in page after signing out or when the session ended.
+// There is no password to type there: sign in again instead. If that doesn't
+// help either, the page is better than going round in circles
+const skipSignInPage = (contents) => {
+  let attempts = 0;
+  const isSignIn = (url) => isOwn(url) && /^\/auth(\/|$)/.test(new URL(url).pathname);
+  contents.on('will-redirect', (event) => {
+    if (event.isMainFrame && isSignIn(event.url) && attempts < 2) {
+      attempts++;
+      event.preventDefault();
+      setImmediate(openHome);
+    }
+  });
+  contents.on('did-navigate', (_, url) => {
+    if (!isSignIn(url)) {
+      attempts = 0;
+    } else if (attempts < 2) {
+      attempts++;
+      openHome();
+    }
+  });
+};
+
 const guard = (contents) => {
   contents.setWindowOpenHandler(({ url }) => {
     if (isOwn(url) || url === 'about:blank') {
@@ -191,6 +241,7 @@ const showMain = async () => {
     ])
   );
   guard(main.webContents);
+  skipSignInPage(main.webContents);
   main.on('page-title-updated', (event) => event.preventDefault());
   main.on('close', (event) => {
     if (quitting) {
@@ -205,7 +256,7 @@ const showMain = async () => {
     }
   });
   main.once('ready-to-show', () => main.show());
-  await main.loadURL(`${services.url}/`).catch(() => {});
+  await openHome();
 };
 
 const showSettings = () => {
@@ -238,7 +289,7 @@ const start = () =>
       services.started = true;
       if (!hidden || main || splash) {
         if (main && !main.isDestroyed()) {
-          main.loadURL(`${services.url}/`).catch(() => {});
+          await openHome();
         }
         await showMain();
       }
@@ -285,6 +336,9 @@ const handlers = {
     const env = Object.fromEntries(Object.entries(values).filter(([name, value]) => names.has(name) && typeof value === 'string' && value));
     if (env.PUBLIC_URL && !/^https:\/\/[^/\s]+\/?$/.test(env.PUBLIC_URL)) {
       return 'Địa chỉ công khai phải có dạng https://ten-mien, không kèm đường dẫn.';
+    }
+    if (env.OWNER_EMAIL && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.OWNER_EMAIL)) {
+      return 'Email của bạn chưa đúng.';
     }
     const missing = ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_ACCESS_KEY', 'CLOUDFLARE_SECRET_ACCESS_KEY', 'CLOUDFLARE_BUCKETNAME', 'CLOUDFLARE_BUCKET_URL'].some((name) => !env[name]);
     if (env.STORAGE_PROVIDER === 'cloudflare' && missing) {

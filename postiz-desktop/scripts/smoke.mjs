@@ -44,21 +44,25 @@ const call = async (pathname, options = {}) => {
 
 try {
   await services.startAll();
-  const account = { provider: 'LOCAL', email: 'smoke@example.com', password: 'Smoke-test-1' };
 
   let res = await call('/');
   check('signed-out visitor is sent to the sign-in page', res.status === 307 && /\/auth/.test(res.headers.get('location')), `${res.status} ${res.headers.get('location')}`);
   check('redirect stays on the app address', !/127\.0\.0\.1/.test(res.headers.get('location')) , res.headers.get('location'));
 
   const existing = process.argv.includes('--existing');
-  res = existing
-    ? await call('/api/auth/login', { method: 'POST', json: account })
-    : await call('/api/auth/register', { method: 'POST', json: { ...account, company: 'Công ty Thử Nghiệm' } });
-  check(existing ? 'sign in to the account of the earlier run' : 'register', res.ok && jar.has('auth'), `${res.status} ${await res.text()}`);
+  const { owner } = services.config;
+  check(existing ? 'the account of the earlier run is used' : 'an account is made', !!owner?.id && (existing || (services.newOwner && !!owner.password)), JSON.stringify(owner));
+  jar.set('auth', await services.signIn());
+  // someone who has the public address must not get in like this
+  check('a made-up session is refused', !(await services.accepts(`${jar.get('auth').slice(0, -4)}AAAA`)));
+  if (owner?.password) {
+    res = await fetch(`${services.localUrl}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider: 'LOCAL', email: owner.email, password: owner.password }) });
+    check('its password works, for other devices', res.ok, `${res.status} ${await res.text()}`);
+  }
 
   res = await call('/api/user/self');
   const self = await res.json();
-  check('signed in', res.ok && !!self.id, JSON.stringify(self));
+  check('signed in', res.ok && self.id === owner?.id && self.role === 'SUPERADMIN', JSON.stringify(self));
 
   res = await call('/launches');
   const html = await res.text();
@@ -88,8 +92,12 @@ try {
 
   // what happens after the settings are saved
   await services.stopAll();
+  const before = services.config.owner;
+  services.config.env.OWNER_EMAIL = 'smoke-new@example.com';
   await services.startAll();
-  check('restarts', (await call('/api/user/self')).status === 200);
+  res = await call('/api/user/self');
+  check('restarts, still signed in', res.status === 200, String(res.status));
+  check('with the email address of the settings', (await res.json()).email === 'smoke-new@example.com' && services.config.owner.id === before.id && services.config.owner.password === before.password);
 
   const link = services.gateway.handoff('https://example.com/oauth', ['a=b; Path=/']);
   res = await call(link);

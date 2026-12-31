@@ -19,6 +19,12 @@ PostgreSQL 17 và Temporal (chế độ một máy, lưu bằng SQLite) nằm s�
 
 Windows 10/11 64-bit, RAM từ 8 GB (Postiz dùng khoảng 2–2,5 GB), 4 GB đĩa trống khi cài, quyền quản trị để cài. Bộ cài chưa ký số nên Windows SmartScreen sẽ cảnh báo.
 
+## Tài khoản
+
+Không cần đăng ký hay đăng nhập: lần đầu mở, ứng dụng tự tạo một tài khoản trên máy này rồi vào thẳng Lịch. Ai mở được máy (đúng người dùng Windows) cũng mở được Postiz. Dữ liệu có từ bản trước, đã đăng ký bằng tay, vẫn dùng tài khoản đó.
+
+Email và mật khẩu của tài khoản tự tạo nằm ở mục `owner` trong `config.json`, chỉ cần khi đăng nhập từ máy khác qua địa chỉ công khai. Muốn nhận thông báo qua email, điền **Email của bạn** trong Cài đặt → Nâng cao → Gửi email.
+
 ## Dữ liệu
 
 Nằm trong `%LOCALAPPDATA%\PostizDesktop`, hoặc `C:\ProgramData\PostizDesktop\<mã>` nếu tên người dùng Windows có dấu. Gỡ ứng dụng không xoá dữ liệu. Để sao lưu, hãy **Thoát** ứng dụng rồi chép cả thư mục. File `config.json` chứa mật khẩu cơ sở dữ liệu và khoá API ở dạng chữ thường, đừng chia sẻ.
@@ -49,6 +55,6 @@ npm run dist
 
 File cài nằm trong `dist/`. Workflow `.github/workflows/postiz-desktop.yml` build, cài thử và kiểm tra trên Windows, cần bật GitHub Actions cho repo.
 
-`scripts/smoke.mjs` thử các dịch vụ từ đầu đến cuối (đăng ký, tải ảnh, nối kênh WordPress giả, lên lịch và đăng bài). `scripts/ui-smoke.mjs` điều khiển cửa sổ thật.
+`scripts/smoke.mjs` thử các dịch vụ từ đầu đến cuối (tài khoản tự tạo, tải ảnh, nối kênh WordPress giả, lên lịch và đăng bài). `scripts/ui-smoke.mjs` điều khiển cửa sổ thật.
 
 Nâng Postiz: đổi `versions.json`, `version` trong `package.json`, rồi kiểm tra `patches/` còn áp dụng được.

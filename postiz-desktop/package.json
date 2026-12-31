@@ -62,7 +62,7 @@
       "perMachine": true,
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false,
-      "artifactName": "Postiz-Desktop-Setup-${version}.${ext}",
+      "artifactName": "Postiz-Desktop-Setup-${version}-r2.${ext}",
       "shortcutName": "Postiz Desktop",
       "include": "build-resources/installer.nsh",
       "differentialPackage": false

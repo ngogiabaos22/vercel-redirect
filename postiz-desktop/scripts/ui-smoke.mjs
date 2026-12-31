@@ -1,4 +1,4 @@
-// Drives the real app window: first start, sign up, settings, hand-over to the
+// Drives the real app window: first start, sign out, settings, hand-over to the
 // browser, close to tray, quit.
 // usage: node scripts/ui-smoke.mjs <data folder> <screenshots> [installed .exe]
 // <data folder> "default" leaves the choice to the app
@@ -48,17 +48,19 @@ try {
   const main = await windowAt((url) => url.startsWith('http://localhost'), 240);
   console.log(`     window after ${((Date.now() - since) / 1000).toFixed(1)}s`);
   main.setDefaultTimeout(60000);
-  await main.waitForSelector('input[type=password], input[name=password]');
-  await picture(main, '2-sign-up');
-
-  await main.fill('input[name=email]', 'ui@example.com');
-  await main.fill('input[name=password]', 'Ui-smoke-1');
-  await main.fill('input[name=company]', 'Công ty Thử Nghiệm');
-  await main.click('button[type=submit]');
-  await main.waitForURL((url) => !url.pathname.startsWith('/auth'));
+  const visited = [];
+  main.on('framenavigated', (frame) => frame === main.mainFrame() && visited.push(new URL(frame.url()).pathname));
   await main.waitForLoadState('load');
   await main.waitForTimeout(5000);
-  check('signed up in the window', !main.url().includes('/auth'), main.url());
+  const signedIn = () => main.evaluate(() => fetch('/api/user/self').then((res) => res.ok));
+  check('opens the calendar without signing up', main.url().includes('/launches') && (await signedIn()), main.url());
+  check('no sign-in page on the way', !visited.some((p) => p.startsWith('/auth')), visited.join());
+  await picture(main, '2-first-start');
+
+  // what Postiz's "Logout" does
+  await main.evaluate(() => fetch('/api/user/logout', { method: 'POST' }).then(() => void (location.href = '/')));
+  await main.waitForTimeout(6000);
+  check('signing out comes back signed in', main.url().includes('/launches') && (await signedIn()), main.url());
   await picture(main, '3-calendar');
 
   // what would open in the browser

@@ -53,6 +53,8 @@ const responds = (port, pathname, accept) =>
 // The supervisors have to live on for a moment, to shut the databases down
 const outlives = { detached: process.platform === 'win32' };
 
+const SESSION_SECONDS = 365 * 24 * 60 * 60;
+
 class Services extends EventEmitter {
   constructor({ resources, dataDir, version }) {
     super();
@@ -204,6 +206,7 @@ class Services extends EventEmitter {
         ...options,
       });
       fs.appendFileSync(file, `${stdout}${stderr}`);
+      return stdout;
     } catch (error) {
       fs.appendFileSync(file, `${error.stdout || ''}${error.stderr || ''}${error.message}\n`);
       throw new Error(`${name} failed, see ${file}`);
@@ -397,6 +400,9 @@ class Services extends EventEmitter {
     this.emit('progress', 'servers');
     await this.together([this.startBackend(), this.startOrchestrator(), this.startFrontend()]);
 
+    // before anyone can reach it, so that the first account is always the app's
+    await this.signIn().catch((error) => console.error(error));
+
     this.gateway = createGateway({
       ports: this.ports,
       uploads: this.uploads,
@@ -405,6 +411,67 @@ class Services extends EventEmitter {
     });
     await this.gateway.listen(this.config.port);
     this.emit('progress', 'ready');
+  }
+
+  // ---- the account. The app belongs to whoever uses this PC: it makes the
+  // account itself and signs in to it, instead of asking for a password
+
+  sessionOf(id) {
+    const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+    const now = Math.floor(Date.now() / 1000);
+    const text = `${part({ alg: 'HS256', typ: 'JWT' })}.${part({ id, iat: now, exp: now + SESSION_SECONDS })}`;
+    return `${text}.${crypto.createHmac('sha256', this.config.secrets.jwt).update(text).digest('base64url')}`;
+  }
+
+  async accepts(session) {
+    const res = await fetch(`http://127.0.0.1:${this.ports.backend}/user/self`, { headers: { auth: session } });
+    return res.ok;
+  }
+
+  async findOwner(email) {
+    const output = await this.runToEnd(
+      'account',
+      this.bin(`node${exe}`),
+      [this.bin('runtime', 'owner.cjs'), ...(email ? [email] : [])],
+      { cwd: this.bin('server'), env: this.environment() }
+    );
+    return JSON.parse(output.trim().split('\n').pop());
+  }
+
+  // Returns a session of the owner's account, which is made when there is none
+  async signIn() {
+    const { owner } = this.config;
+    const email = this.config.env.OWNER_EMAIL;
+    if (owner?.id && (!email || email === owner.email)) {
+      const session = this.sessionOf(owner.id);
+      if (await this.accepts(session)) {
+        return session;
+      }
+    }
+
+    // an account made by hand in an earlier version is used as it is
+    let found = await this.findOwner(email);
+    let password = found?.id === owner?.id ? owner?.password : undefined;
+    if (!found) {
+      password = secret(12);
+      const res = await fetch(`http://127.0.0.1:${this.ports.backend}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: 'LOCAL', email: email || 'toi@postiz.local', password, company: 'Postiz của tôi' }),
+      });
+      found = await this.findOwner();
+      if (!found) {
+        throw new Error(`No account could be made: ${res.status} ${await res.text()}`);
+      }
+      this.newOwner = true;
+    }
+    // the password is only for signing in from another device (PUBLIC_URL)
+    this.writeConfig({ ...this.config, owner: { ...found, ...(password ? { password } : {}) } });
+    const session = this.sessionOf(found.id);
+    if (!(await this.accepts(session))) {
+      throw new Error('The account was refused');
+    }
+    return session;
   }
 
   // Restarts one Node server that ended on its own
@@ -444,4 +511,4 @@ class Services extends EventEmitter {
   }
 }
 
-module.exports = { Services };
+module.exports = { Services, SESSION_SECONDS };
